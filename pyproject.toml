@@ -1,7 +1,7 @@
 [project]
 name = "realtime-elt-pipeline-project"
 version = "1.0.0"
-description = "Real-time clickstream ELT feature engineering and ML inference pipeline on AWS (with zero-AWS local simulator)"
+description = "Realtime clickstream feature engineering and online ML inference pipeline"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

@@ -1,6 +1,6 @@
 """Low-latency online inference service.
 
-Run locally with zero AWS setup:
+Run locally (in-memory backend):
     LOCAL_MODE=true uvicorn api.app:app --port 8000
 
 Run against AWS DynamoDB:

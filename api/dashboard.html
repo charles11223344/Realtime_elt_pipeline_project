@@ -15,36 +15,34 @@
     --accent: #2dd4bf;
     --blue: #38bdf8;
     --warn: #f59e0b;
-    --danger: #f87171;
     --ok: #34d399;
   }
   * { box-sizing: border-box; }
   body { margin: 0; font: 14px/1.5 ui-sans-serif, system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
   main { max-width: 1080px; margin: 0 auto; padding: 24px 16px 48px; display: flex; flex-direction: column; gap: 16px; }
   header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
-  header h1 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
+  header h1 { margin: 0; font-size: 20px; }
   header p { margin: 4px 0 0; color: var(--muted); }
-  .badges { display: flex; gap: 8px; align-items: center; }
   .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--panel); border: 1px solid var(--line); color: var(--muted); }
   .badge.local { border-color: rgba(45,212,191,.45); color: var(--accent); }
   .badge.aws { border-color: rgba(56,189,248,.45); color: var(--blue); }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); display: inline-block; }
 
   .flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
-  .stage { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; position: relative; transition: border-color .2s; }
+  .stage { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; transition: border-color .2s; }
   .stage.pulse { border-color: var(--accent); }
   .stage.dlq { border-color: rgba(245,158,11,.35); }
-  .stage-title { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .stage-title { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
   .stage-name { font-weight: 600; margin-top: 2px; font-size: 14px; }
   .stage-sub { font-size: 12px; color: var(--muted); margin-top: 4px; font-family: ui-monospace, monospace; }
 
-  .controls { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .controls { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   input, select { background: var(--panel-2); border: 1px solid var(--line); color: var(--text); padding: 8px 10px; border-radius: 6px; font-size: 13px; }
   input { min-width: 180px; }
-  button { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; transition: filter .15s, border-color .15s; }
-  button:hover { filter: brightness(1.12); border-color: var(--muted); }
-  button.primary { background: var(--accent); color: #04201c; border-color: var(--accent); font-weight: 700; }
+  button { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; }
+  button:hover { border-color: var(--muted); }
+  button.primary { background: var(--accent); color: #04201c; border-color: var(--accent); font-weight: 600; }
   button.blue { border-color: rgba(56,189,248,.6); color: var(--blue); }
   button.warn { border-color: rgba(245,158,11,.7); color: var(--warn); }
   button.ok { border-color: rgba(52,211,153,.7); color: var(--ok); }
@@ -53,10 +51,10 @@
   .hero-grid { display: grid; grid-template-columns: 1.2fr 1.8fr; gap: 12px; }
   @media (max-width: 760px) { .hero-grid { grid-template-columns: 1fr; } }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
-  .label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
+  .label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
   .value { font: 600 22px/1.2 ui-monospace, monospace; margin-top: 6px; }
-  .big { font-size: 42px; color: var(--accent); }
+  .big { font-size: 40px; color: var(--accent); }
   .bar-track { height: 8px; background: var(--panel-2); border-radius: 999px; overflow: hidden; margin-top: 10px; }
   .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--blue), var(--accent)); transition: width .35s ease; }
 
@@ -76,48 +74,45 @@
 <main>
   <header>
     <div>
-      <h1 data-i18n="title">Realtime Feature Pipeline</h1>
-      <p data-i18n="subtitle">Polls <code>/predict/{user_id}</code> every second &mdash; Kinesis &rarr; Lambda &rarr; DynamoDB &rarr; FastAPI.</p>
+      <h1>Realtime Feature Pipeline</h1>
+      <p>Polls <code>/predict/{user_id}</code> every second. Kinesis &rarr; Lambda &rarr; DynamoDB &rarr; FastAPI.</p>
     </div>
-    <div class="badges">
-      <span class="badge" id="modeBadge"><span class="dot"></span><span id="modeText">connecting...</span></span>
-      <button id="langToggle" type="button">中文 / EN</button>
-    </div>
+    <span class="badge" id="modeBadge"><span class="dot"></span><span id="modeText">connecting...</span></span>
   </header>
 
   <section class="flow" aria-label="Pipeline stages">
     <div class="stage" id="st-kinesis">
-      <div class="stage-title" data-i18n="st1_tag">1. Extract / Stream</div>
+      <div class="stage-title">1. Ingest</div>
       <div class="stage-name">Kinesis Data Streams</div>
       <div class="stage-sub" id="st-kinesis-val">ingested: -</div>
     </div>
     <div class="stage" id="st-lambda">
-      <div class="stage-title" data-i18n="st2_tag">2. Transform / Aggregate</div>
-      <div class="stage-name">Lambda Worker</div>
+      <div class="stage-title">2. Aggregate</div>
+      <div class="stage-name">Lambda Consumer</div>
       <div class="stage-sub" id="st-lambda-val">batches: -</div>
     </div>
     <div class="stage" id="st-ddb">
-      <div class="stage-title" data-i18n="st3_tag">3. Load / Feature Store</div>
+      <div class="stage-title">3. Feature Store</div>
       <div class="stage-name">DynamoDB (1m Buckets)</div>
       <div class="stage-sub" id="st-ddb-val">writes: -</div>
     </div>
     <div class="stage" id="st-api">
-      <div class="stage-title" data-i18n="st4_tag">4. Online Inference</div>
-      <div class="stage-name">FastAPI + Logistic Model</div>
+      <div class="stage-title">4. Inference</div>
+      <div class="stage-name">FastAPI + JSON Model</div>
       <div class="stage-sub" id="st-api-val">model: -</div>
     </div>
     <div class="stage dlq" id="st-dlq">
-      <div class="stage-title" data-i18n="st5_tag">Safety Net / Quarantine</div>
+      <div class="stage-title">Quarantine</div>
       <div class="stage-name">SQS Dead-Letter Queue</div>
-      <div class="stage-sub" id="st-dlq-val">quarantined: -</div>
+      <div class="stage-sub" id="st-dlq-val">messages: -</div>
     </div>
   </section>
 
-  <section class="controls" aria-label="Interactive controls">
+  <section class="controls" aria-label="Controls">
     <div class="row">
-      <label for="uid" class="label" data-i18n="user_id">User ID</label>
+      <label for="uid" class="label">User ID</label>
       <input id="uid" value="demo-user-1" autocomplete="off">
-      <label for="lookback" class="label" data-i18n="window">Window</label>
+      <label for="lookback" class="label">Window</label>
       <select id="lookback">
         <option value="1">1 min</option>
         <option value="5" selected>5 min</option>
@@ -127,26 +122,26 @@
       <button class="blue" id="evView">+1 View</button>
       <button class="blue" id="evClick">+1 Click</button>
       <button class="ok" id="evPurchase">+1 Purchase</button>
-      <button class="primary" id="burst" data-i18n="btn_burst">Send 50-event burst</button>
-      <button class="warn" id="poison" data-i18n="btn_poison">Inject poison pill</button>
-      <button class="ok hidden" id="replay" data-i18n="btn_replay">Test Throttle + Replay</button>
+      <button class="primary" id="burst">Send 50-event burst</button>
+      <button class="warn" id="poison">Inject poison pill</button>
+      <button class="ok hidden" id="replay">Test Throttle + Replay</button>
     </div>
     <div id="status" role="status" aria-live="polite"></div>
   </section>
 
   <section class="hero-grid" aria-label="Prediction summary">
     <div class="card">
-      <div class="label" data-i18n="prob">Purchase probability</div>
+      <div class="label">Purchase probability</div>
       <div class="value big" id="prob">-</div>
       <div class="bar-track"><div class="bar-fill" id="probBar"></div></div>
-      <div style="margin-top:8px; color:var(--muted); font-size:12px;" data-i18n="prob_hint">
-        Note: purchase_count is excluded from model inputs to prevent label leakage.
+      <div style="margin-top:8px; color:var(--muted); font-size:12px;">
+        purchase_count_5m is reported for visibility and excluded from model inputs.
       </div>
     </div>
     <div class="card spark-wrap">
       <div class="row" style="justify-content:space-between;">
-        <div class="label" data-i18n="trend">Live Probability Trend (last 30 polls)</div>
-        <div class="label" id="trendRange">0% - 100%</div>
+        <div class="label">Probability history (last 30 polls)</div>
+        <div class="label">0% - 100%</div>
       </div>
       <svg class="spark" id="spark" viewBox="0 0 360 96" preserveAspectRatio="none">
         <polyline id="sparkLine" fill="none" stroke="#2dd4bf" stroke-width="2.5" points=""></polyline>
@@ -155,84 +150,28 @@
   </section>
 
   <section class="grid" aria-label="Prediction metrics">
-    <div class="card"><div class="label" data-i18n="lat">Inference latency</div><div class="value" id="lat">-</div></div>
-    <div class="card"><div class="label" data-i18n="fresh">Feature freshness</div><div class="value" id="fresh">-</div></div>
-    <div class="card"><div class="label" data-i18n="events">Events (window)</div><div class="value" id="events">-</div></div>
-    <div class="card"><div class="label" data-i18n="views_clicks">Views / Clicks</div><div class="value" id="vc">-</div></div>
-    <div class="card"><div class="label" data-i18n="ctr">CTR</div><div class="value" id="ctr">-</div></div>
-    <div class="card"><div class="label" data-i18n="recency">Recency</div><div class="value" id="recency">-</div></div>
+    <div class="card"><div class="label">Inference latency</div><div class="value" id="lat">-</div></div>
+    <div class="card"><div class="label">Feature freshness</div><div class="value" id="fresh">-</div></div>
+    <div class="card"><div class="label">Events (window)</div><div class="value" id="events">-</div></div>
+    <div class="card"><div class="label">Views / Clicks</div><div class="value" id="vc">-</div></div>
+    <div class="card"><div class="label">CTR</div><div class="value" id="ctr">-</div></div>
+    <div class="card"><div class="label">Recency</div><div class="value" id="recency">-</div></div>
   </section>
 
   <section class="two-col">
     <div class="card">
-      <div class="label" data-i18n="raw_json">Raw Prediction JSON</div>
+      <div class="label">Raw prediction response</div>
       <pre id="raw" aria-label="Raw response">waiting...</pre>
     </div>
     <div class="card" id="dlqPanel">
-      <div class="label" data-i18n="dlq_title">SQS DLQ Poison-Pill Inspector (Local Mode)</div>
-      <div id="dlqList" style="color:var(--muted); font-size:12px; margin-top:8px;" data-i18n="dlq_empty">
-        No poison pills intercepted yet. Click "Inject poison pill" to test isolation.
+      <div class="label">SQS DLQ Inspector (local mode)</div>
+      <div id="dlqList" style="color:var(--muted); font-size:12px; margin-top:8px;">
+        No DLQ messages recorded.
       </div>
     </div>
   </section>
 </main>
 <script>
-  const I18N = {
-    en: {
-      title: "Realtime Feature Pipeline",
-      subtitle: "Polls /predict/{user_id} every second — Kinesis → Lambda → DynamoDB → FastAPI.",
-      st1_tag: "1. Extract / Stream",
-      st2_tag: "2. Transform / Aggregate",
-      st3_tag: "3. Load / Feature Store",
-      st4_tag: "4. Online Inference",
-      st5_tag: "Safety Net / Quarantine",
-      user_id: "User ID",
-      window: "Window",
-      btn_burst: "Send 50-event burst",
-      btn_poison: "Inject poison pill",
-      btn_replay: "Test Throttle + Replay",
-      prob: "Purchase probability",
-      prob_hint: "Note: purchase_count is excluded from model inputs to prevent label leakage.",
-      trend: "Live Probability Trend (last 30 polls)",
-      lat: "Inference latency",
-      fresh: "Feature freshness",
-      events: "Events (window)",
-      views_clicks: "Views / Clicks",
-      ctr: "CTR",
-      recency: "Recency",
-      raw_json: "Raw Prediction JSON",
-      dlq_title: "SQS DLQ Poison-Pill Inspector",
-      dlq_empty: "No poison pills intercepted yet. Click \"Inject poison pill\" to test isolation."
-    },
-    zh: {
-      title: "实时点击流特征与预测流水线",
-      subtitle: "每秒轮询 /predict/{user_id} —— Kinesis → Lambda → DynamoDB → FastAPI。",
-      st1_tag: "1. 采集 / 传送带",
-      st2_tag: "2. 清洗 / 聚合工人",
-      st3_tag: "3. 加载 / 特征记账本",
-      st4_tag: "4. 在线毫秒预测",
-      st5_tag: "安全网 / 坏数据隔离箱",
-      user_id: "用户 ID",
-      window: "时间窗口",
-      btn_burst: "发送 50 条突发行为",
-      btn_poison: "注入 1 条毒丸坏数据",
-      btn_replay: "测试限流 + 幂等重放",
-      prob: "购买转化概率",
-      prob_hint: "提示：为防止标签泄露，purchase_count 不会输入给首次购买预测模型。",
-      trend: "实时概率变化曲线（最近 30 次轮询）",
-      lat: "API 推理延迟",
-      fresh: "特征新鲜度延迟",
-      events: "窗口内总事件",
-      views_clicks: "浏览 / 点击",
-      ctr: "点击率 (CTR)",
-      recency: "距上次行为",
-      raw_json: "原始预测响应 JSON",
-      dlq_title: "SQS 死信队列（毒丸隔离检查器）",
-      dlq_empty: "暂未拦截到毒丸数据。点击「注入 1 条毒丸坏数据」即可验证隔离不卡主链路。"
-    }
-  };
-
-  let lang = "en";
   let isLocal = false;
   const history = [];
   const $ = (id) => document.getElementById(id);
@@ -240,17 +179,9 @@
   const lookback = () => $("lookback").value || "5";
   const fmt = (v, unit = "") => (v === null || v === undefined ? "-" : `${v}${unit}`);
 
-  function applyLang() {
-    document.querySelectorAll("[data-i18n]").forEach((el) => {
-      const key = el.getAttribute("data-i18n");
-      if (I18N[lang][key]) el.textContent = I18N[lang][key];
-    });
+  function escapeHtml(str) {
+    return String(str ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
-
-  $("langToggle").addEventListener("click", () => {
-    lang = lang === "en" ? "zh" : "en";
-    applyLang();
-  });
 
   function renderSparkline() {
     if (history.length < 2) return;
@@ -277,7 +208,7 @@
       const res = await fetch("/health");
       const h = await res.json();
       isLocal = h.mode === "local";
-      $("modeText").textContent = isLocal ? "LOCAL SIMULATOR" : "AWS LIVE";
+      $("modeText").textContent = isLocal ? "LOCAL" : "AWS";
       $("modeBadge").classList.add(isLocal ? "local" : "aws");
       $("st-api-val").textContent = `model: ${h.model_version}`;
       if (isLocal) {
@@ -297,24 +228,20 @@
       $("st-kinesis-val").textContent = `ingested: ${s.pipeline.records_ingested}`;
       $("st-lambda-val").textContent = `batches: ${s.pipeline.lambda_invocations} | dedup: ${s.pipeline.replays_deduplicated}`;
       $("st-ddb-val").textContent = `writes: ${s.dynamodb.writes} | buckets: ${s.dynamodb.active_buckets}`;
-      $("st-dlq-val").textContent = `quarantined: ${s.dlq.total_messages}`;
+      $("st-dlq-val").textContent = `messages: ${s.dlq.total_messages}`;
 
       const list = $("dlqList");
       if (s.dlq.recent_messages.length === 0) {
-        list.textContent = I18N[lang].dlq_empty;
+        list.textContent = "No DLQ messages recorded.";
       } else {
         list.innerHTML = s.dlq.recent_messages.map((m) => `
           <div class="dlq-item">
-            <div class="dlq-reason">[seq #${m.sequence_number}] ${escapeHtml(m.reason)}</div>
+            <div class="dlq-reason">[seq #${escapeHtml(m.sequence_number)}] ${escapeHtml(m.reason)}</div>
             <div class="dlq-raw">${escapeHtml(m.raw_payload)}</div>
           </div>
         `).join("");
       }
     } catch (_) {}
-  }
-
-  function escapeHtml(str) {
-    return String(str ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
 
   async function poll() {

@@ -1,10 +1,4 @@
-"""Zero-AWS local emulator for end-to-end testing and interactive demos.
-
-Runs the exact same Kinesis -> Lambda -> DynamoDB -> SQS DLQ flow in-process
-by invoking the real `lambda_fn.lambda_function.lambda_handler`, so developers
-and learners can run, inspect, and verify every correctness guarantee locally
-without AWS credentials or cloud costs.
-"""
+"""In-process Kinesis, DynamoDB, and SQS fakes wired to lambda_handler for local runs."""
 
 from __future__ import annotations
 
