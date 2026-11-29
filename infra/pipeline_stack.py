@@ -10,6 +10,7 @@ from aws_cdk import aws_kinesis as kinesis
 from aws_cdk import aws_lambda as lambda_
 from aws_cdk import aws_lambda_event_sources as event_sources
 from aws_cdk import aws_logs as logs
+from aws_cdk import aws_s3 as s3
 from aws_cdk import aws_sqs as sqs
 from constructs import Construct
 
@@ -31,13 +32,20 @@ LAMBDA_ASSET_EXCLUDES = [
 
 
 class RealtimePipelineStack(Stack):
-    def __init__(self, scope: Construct, construct_id: str, **kwargs) -> None:
+    def __init__(
+        self,
+        scope: Construct,
+        construct_id: str,
+        *,
+        shard_count: int = 1,
+        **kwargs,
+    ) -> None:
         super().__init__(scope, construct_id, **kwargs)
 
         stream = kinesis.Stream(
             self,
             "ClickstreamStream",
-            shard_count=1,
+            shard_count=shard_count,
             retention_period=Duration.hours(24),
             encryption=kinesis.StreamEncryption.MANAGED,
             stream_mode=kinesis.StreamMode.PROVISIONED,
@@ -60,6 +68,16 @@ class RealtimePipelineStack(Stack):
             retention_period=Duration.days(14),
             encryption=sqs.QueueEncryption.SQS_MANAGED,
             enforce_ssl=True,
+            removal_policy=RemovalPolicy.DESTROY,
+        )
+
+        model_bucket = s3.Bucket(
+            self,
+            "ModelArtifactsBucket",
+            encryption=s3.BucketEncryption.S3_MANAGED,
+            block_public_access=s3.BlockPublicAccess.BLOCK_ALL,
+            enforce_ssl=True,
+            versioned=True,
             removal_policy=RemovalPolicy.DESTROY,
         )
 
@@ -149,7 +167,14 @@ class RealtimePipelineStack(Stack):
             treat_missing_data=cloudwatch.TreatMissingData.NOT_BREACHING,
         )
 
+        self.stream = stream
+        self.table = table
+        self.dlq = dlq
+        self.model_bucket = model_bucket
+        self.consumer = consumer
+
         CfnOutput(self, "StreamName", value=stream.stream_name)
         CfnOutput(self, "TableName", value=table.table_name)
         CfnOutput(self, "DlqUrl", value=dlq.queue_url)
+        CfnOutput(self, "ModelBucketName", value=model_bucket.bucket_name)
         CfnOutput(self, "ConsumerFunctionName", value=consumer.function_name)

@@ -24,7 +24,7 @@ import os
 import time
 
 import boto3
-from botocore.exceptions import ClientError
+from botocore.exceptions import BotoCoreError, ClientError
 
 from shared.features import aggregate_batch_by_bucket, bucket_expires_at, validate_event
 
@@ -34,10 +34,10 @@ logger.setLevel(os.environ.get("LOG_LEVEL", "INFO"))
 TABLE_NAME = os.environ.get("TABLE_NAME", "")
 DLQ_URL = os.environ.get("DLQ_URL", "")
 
-# Created once per execution environment and reused across invocations.
-dynamodb = boto3.resource("dynamodb")
-sqs = boto3.client("sqs")
-table = dynamodb.Table(TABLE_NAME) if TABLE_NAME else None
+# Lazily initialized per execution environment and reused across warm invocations.
+dynamodb = None
+sqs = None
+table = None
 
 MAX_DLQ_PAYLOAD_CHARS = 200_000
 SEQ_WIDTH = 128  # Kinesis sequence numbers are numeric strings of up to 128 digits.
@@ -58,6 +58,13 @@ def _is_conditional_failure(err: ClientError) -> bool:
     return err.response.get("Error", {}).get("Code") == "ConditionalCheckFailedException"
 
 
+def _get_sqs():
+    global sqs
+    if sqs is None:
+        sqs = boto3.client("sqs")
+    return sqs
+
+
 def _send_to_dlq(record: dict, raw_payload: str, reason: str) -> bool:
     kinesis = record.get("kinesis", {})
     body = {
@@ -69,9 +76,9 @@ def _send_to_dlq(record: dict, raw_payload: str, reason: str) -> bool:
         "received_at_ms": int(time.time() * 1000),
     }
     try:
-        sqs.send_message(QueueUrl=DLQ_URL, MessageBody=json.dumps(body))
+        _get_sqs().send_message(QueueUrl=DLQ_URL, MessageBody=json.dumps(body))
         return True
-    except ClientError:
+    except (ClientError, BotoCoreError):
         logger.exception("Failed to send poison pill to DLQ")
         return False
 
@@ -88,13 +95,27 @@ def _update_values(agg: dict, now_ms: int) -> dict:
     }
 
 
+def _get_table():
+    global dynamodb, table
+    if table is not None:
+        return table
+    name = os.environ.get("TABLE_NAME") or TABLE_NAME
+    if not name:
+        raise RuntimeError("TABLE_NAME environment variable is not configured")
+    if dynamodb is None:
+        dynamodb = boto3.resource("dynamodb")
+    table = dynamodb.Table(name)
+    return table
+
+
 def _write_bucket(agg: dict, events_by_seq: dict[str, dict], now_ms: int) -> None:
+    target_table = _get_table()
     key = {"user_id": agg["user_id"], "window_min": agg["window_min"]}
 
     # Fast path: one write. Fails if any record was already applied (replay) or
     # if a newer last_event is already stored (out-of-order across batches).
     try:
-        table.update_item(
+        target_table.update_item(
             Key=key,
             UpdateExpression=_SET_META + _SET_LAST + _COUNTER_ADD,
             ConditionExpression=(
@@ -116,7 +137,7 @@ def _write_bucket(agg: dict, events_by_seq: dict[str, dict], now_ms: int) -> Non
     # Slow path: read the stored watermark, drop already-applied records, and
     # write again guarded by optimistic concurrency on max_seq.
     for _ in range(MAX_CONFLICT_RETRIES):
-        stored = table.get_item(
+        stored = target_table.get_item(
             Key=key,
             ConsistentRead=True,
             ProjectionExpression="max_seq, last_event_ts",
@@ -147,7 +168,7 @@ def _write_bucket(agg: dict, events_by_seq: dict[str, dict], now_ms: int) -> Non
             values[":expected_seq"] = stored_max_seq
 
         try:
-            table.update_item(
+            target_table.update_item(
                 Key=key,
                 UpdateExpression=expression + _COUNTER_ADD,
                 ConditionExpression=condition,
@@ -164,16 +185,20 @@ def lambda_handler(event, context):
     records = event.get("Records", [])
     failures: list[str] = []
     valid: list[tuple[str, dict]] = []
+    seq_order: dict[str, int] = {}
     poison_count = 0
 
-    for record in records:
-        sequence_number = record["kinesis"]["sequenceNumber"]
-        raw_payload = ""
+    for idx, record in enumerate(records):
+        kinesis_data = record.get("kinesis", {})
+        sequence_number = kinesis_data["sequenceNumber"]
+        seq_order[sequence_number] = idx
+        b64_data = kinesis_data.get("data", "")
+        raw_payload = f"<base64:{b64_data}>"
         try:
-            raw_payload = base64.b64decode(record["kinesis"]["data"]).decode("utf-8")
+            raw_payload = base64.b64decode(b64_data).decode("utf-8")
             valid.append((sequence_number, validate_event(json.loads(raw_payload))))
         except (ValueError, UnicodeDecodeError, TypeError) as err:
-            # json.JSONDecodeError subclasses ValueError. Never retry these.
+            # json.JSONDecodeError and binascii.Error subclass ValueError. Never retry these.
             poison_count += 1
             if not _send_to_dlq(record, raw_payload, f"{type(err).__name__}: {err}"):
                 # Losing a poison pill silently is worse than retrying it once.
@@ -185,13 +210,16 @@ def lambda_handler(event, context):
     for agg in buckets.values():
         try:
             _write_bucket(agg, events_by_seq, now_ms)
-        except (ClientError, RuntimeError):
+        except (ClientError, BotoCoreError, RuntimeError):
             logger.exception(
                 "DynamoDB write failed for user_id=%s window_min=%s",
                 agg["user_id"],
                 agg["window_min"],
             )
             failures.extend(agg["sequence_numbers"])
+
+    # Preserve batch order so Kinesis checkpoints cleanly before the earliest failure.
+    failures.sort(key=lambda seq: seq_order.get(seq, 0))
 
     logger.info(
         json.dumps(

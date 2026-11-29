@@ -1,0 +1,25 @@
+[project]
+name = "realtime-elt-pipeline-project"
+version = "1.0.0"
+description = "Real-time clickstream ELT feature engineering and ML inference pipeline on AWS (with zero-AWS local simulator)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "boto3>=1.34",
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.29",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "httpx>=0.27",
+    "numpy>=1.26",
+    "scikit-learn>=1.4",
+    "aws-cdk-lib>=2.140",
+    "constructs>=10",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

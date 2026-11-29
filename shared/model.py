@@ -40,6 +40,9 @@ class LogisticModel:
         )
         if not (len(model.coefficients) == len(model.means) == len(model.scales) == len(names)):
             raise ValueError("model artifact vectors have inconsistent lengths")
+        all_nums = (*model.coefficients, *model.means, *model.scales, model.intercept)
+        if not all(math.isfinite(x) for x in all_nums):
+            raise ValueError("model artifact contains non-finite numbers (NaN/Inf)")
         return model
 
     @classmethod
@@ -57,6 +60,10 @@ class LogisticModel:
         }
 
     def predict_proba(self, vector: Sequence[float]) -> float:
+        if len(vector) != len(self.coefficients):
+            raise ValueError(
+                f"expected {len(self.coefficients)} features, got {len(vector)}"
+            )
         z = self.intercept
         for x, coef, mean, scale in zip(vector, self.coefficients, self.means, self.scales):
             z += coef * (x - mean) / scale

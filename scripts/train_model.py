@@ -12,6 +12,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+from bisect import bisect_left, bisect_right
 import json
 import random
 import sys
@@ -27,10 +28,12 @@ from sklearn.linear_model import LogisticRegression  # noqa: E402
 from sklearn.metrics import roc_auc_score  # noqa: E402
 
 from shared.features import (  # noqa: E402
+    BUCKET_SECONDS,
     DEFAULT_LOOKBACK_MINUTES,
     MODEL_FEATURES,
     aggregate_batch_by_bucket,
     build_sliding_window_features,
+    get_query_start_minute,
     to_model_input,
     validate_event,
 )
@@ -69,18 +72,19 @@ def build_dataset(events: list[dict], lookback: int):
     rows = []
     for user_events in by_user.values():
         user_events.sort(key=lambda e: e["timestamp"])
+        timestamps = [e["timestamp"] for e in user_events]
         first_purchase = next(
             (e["timestamp"] for e in user_events if e["event_type"] == "purchase"), None
         )
-        t0, t_end = user_events[0]["timestamp"], user_events[-1]["timestamp"]
+        t0, t_end = timestamps[0], timestamps[-1]
         for now in range(t0 + 60, t_end, SAMPLE_EVERY_SEC):
             if first_purchase is not None and now >= first_purchase:
                 break  # first-purchase model: stop sampling once the user converted
-            seen = [
-                (str(i), e)
-                for i, e in enumerate(user_events)
-                if now - lookback * 60 - 60 <= e["timestamp"] <= now
-            ]
+            # Include the exact same minute buckets DynamoDB returns at serving time.
+            min_bucket_start = get_query_start_minute(now, lookback) * BUCKET_SECONDS
+            lo = bisect_left(timestamps, min_bucket_start)
+            hi = bisect_right(timestamps, now)
+            seen = [(str(i), user_events[i]) for i in range(lo, hi)]
             buckets = list(aggregate_batch_by_bucket(seen).values())
             for b in buckets:
                 b["updated_at_ms"] = b["last_event_ts"] * 1000
@@ -106,7 +110,7 @@ def main() -> None:
 
     if args.events:
         events = []
-        for line in args.events.read_text().splitlines():
+        for line in args.events.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 try:
                     events.append(validate_event(json.loads(line)))
@@ -122,9 +126,13 @@ def main() -> None:
     split_ts = rows[split][0]
     train = [r for r in rows if r[0] < split_ts]
     test = [r for r in rows if r[0] >= split_ts]
+    if not train or not test:
+        raise SystemExit("Time-based split produced an empty train or test set")
 
     x_train = np.array([r[1] for r in train])
     y_train = np.array([r[2] for r in train])
+    if len(set(y_train.tolist())) < 2:
+        raise SystemExit("Training split must contain both positive and negative labels")
     x_test = np.array([r[1] for r in test])
     y_test = np.array([r[2] for r in test])
 
@@ -162,7 +170,7 @@ def main() -> None:
 
     payload = json.dumps(model.to_dict(), indent=2)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(payload + "\n")
+    args.output.write_text(payload + "\n", encoding="utf-8")
     print(f"Wrote {args.output}")
 
     if args.s3_uri:

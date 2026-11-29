@@ -1,0 +1,10 @@
+services:
+  realtime-pipeline-local:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      LOCAL_MODE: "true"
+      LOCAL_SEED_DEMO: "true"
+      LOG_LEVEL: "INFO"
+    restart: unless-stopped

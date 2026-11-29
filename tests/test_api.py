@@ -1,7 +1,9 @@
+import json
 import time
 from decimal import Decimal
 
 import pytest
+from botocore.exceptions import ClientError
 from fastapi.testclient import TestClient
 
 from api import app as api_module
@@ -38,6 +40,7 @@ def client(monkeypatch):
         ]
     )
     monkeypatch.setenv("TABLE_NAME", "test-table")
+    monkeypatch.delenv("LOCAL_MODE", raising=False)
     monkeypatch.delenv("ENABLE_DEMO_ENDPOINTS", raising=False)
     monkeypatch.setattr(api_module.boto3, "resource", lambda *_a, **_k: type("R", (), {"Table": lambda self, n: table})())
     with TestClient(api_module.app) as c:
@@ -80,3 +83,33 @@ def test_dashboard_served(client):
     resp = c.get("/dashboard")
     assert resp.status_code == 200
     assert "Realtime Feature Pipeline" in resp.text
+
+
+def test_emf_omits_freshness_for_idle_user(client, capsys):
+    c, table = client
+    table.items = []
+    capsys.readouterr()
+    resp = c.get("/predict/idle-user")
+    assert resp.status_code == 200
+    assert resp.json()["feature_freshness_ms"] is None
+    lines = [ln for ln in capsys.readouterr().out.splitlines() if '"_aws"' in ln]
+    assert len(lines) == 1
+    emf = json.loads(lines[0])
+    assert "feature_freshness_ms" not in emf
+
+
+def test_predict_returns_503_when_dynamodb_errors(client, monkeypatch):
+    c, table = client
+
+    def boom(**kwargs):
+        raise ClientError({"Error": {"Code": "InternalServerError", "Message": "boom"}}, "Query")
+
+    monkeypatch.setattr(table, "query", boom)
+    resp = c.get("/predict/u1")
+    assert resp.status_code == 503
+
+
+def test_load_model_rejects_invalid_s3_uri(monkeypatch):
+    monkeypatch.setenv("MODEL_S3_URI", "http://not-s3/model.json")
+    with pytest.raises(ValueError, match="Invalid MODEL_S3_URI"):
+        api_module.load_model()

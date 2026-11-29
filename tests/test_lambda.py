@@ -105,6 +105,7 @@ def test_schema_violation_and_bad_utf8_go_to_dlq(fakes):
     resp = lf.lambda_handler({"Records": [record(1, ev(etype="scroll")), record(2, b"\xff\xfe")]}, None)
     assert resp["batchItemFailures"] == []
     assert len(sqs.messages) == 2
+    assert sqs.messages[1]["raw_payload"].startswith("<base64:")
     assert table.items == {}
 
 

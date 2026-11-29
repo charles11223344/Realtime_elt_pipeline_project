@@ -7,6 +7,7 @@ offline training. That is what prevents training-serving skew.
 
 from __future__ import annotations
 
+import math
 from typing import Any, Iterable, Mapping
 
 VALID_EVENT_TYPES = frozenset({"view", "click", "purchase"})
@@ -52,7 +53,17 @@ def validate_event(event: Any) -> dict:
 
 
 def get_window_minute(timestamp: int | float) -> int:
-    return int(timestamp) // BUCKET_SECONDS
+    return int(math.floor(timestamp)) // BUCKET_SECONDS
+
+
+def get_query_start_minute(
+    now_ts: int | float,
+    lookback_minutes: int = DEFAULT_LOOKBACK_MINUTES,
+) -> int:
+    """Return the oldest window_min that can hold events within lookback_minutes of now_ts."""
+    if lookback_minutes <= 0:
+        raise ValueError("lookback_minutes must be positive")
+    return get_window_minute(now_ts - lookback_minutes * BUCKET_SECONDS)
 
 
 def bucket_expires_at(window_min: int) -> int:
@@ -118,7 +129,7 @@ def build_sliding_window_features(
     totals = dict.fromkeys(COUNTER_FIELDS, 0)
     last_event_ts = 0
     last_event_type = None
-    latest_updated_ms = 0
+    last_event_updated_ms = 0
     active = 0
 
     for bucket in buckets:
@@ -128,10 +139,15 @@ def build_sliding_window_features(
         active += 1
         for field in COUNTER_FIELDS:
             totals[field] += int(bucket.get(field) or 0)
-        if bucket_last_ts >= last_event_ts:
+        bucket_updated_ms = int(bucket.get("updated_at_ms") or 0)
+        # Tie feature_freshness_ms to the bucket that owns last_event_ts so a late
+        # out-of-order write to an older bucket cannot distort freshness.
+        if bucket_last_ts > last_event_ts or (
+            bucket_last_ts == last_event_ts and bucket_updated_ms >= last_event_updated_ms
+        ):
             last_event_ts = bucket_last_ts
             last_event_type = bucket.get("last_event_type")
-        latest_updated_ms = max(latest_updated_ms, int(bucket.get("updated_at_ms") or 0))
+            last_event_updated_ms = bucket_updated_ms
 
     has_activity = active > 0
     return {
@@ -145,8 +161,8 @@ def build_sliding_window_features(
         "last_event_type": last_event_type,
         "last_event_ts": last_event_ts if has_activity else None,
         "feature_freshness_ms": (
-            max(0, latest_updated_ms - last_event_ts * 1000)
-            if has_activity and latest_updated_ms
+            max(0, last_event_updated_ms - last_event_ts * 1000)
+            if has_activity and last_event_updated_ms
             else None
         ),
         "active_buckets": active,

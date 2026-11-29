@@ -7,6 +7,7 @@ from shared.features import (
     aggregate_batch_by_bucket,
     bucket_expires_at,
     build_sliding_window_features,
+    get_query_start_minute,
     get_window_minute,
     to_model_input,
     validate_event,
@@ -55,6 +56,13 @@ class TestBuckets:
         assert get_window_minute(BASE + 59) == BASE // 60
         assert get_window_minute(BASE + 60) == BASE // 60 + 1
         assert get_window_minute(BASE - 1) == BASE // 60 - 1
+
+    def test_query_start_minute_covers_full_sliding_window(self):
+        # 30s into minute M with 5m lookback: cutoff is 30s into M-5, so M-5 must be queried.
+        now = BASE + 300 + 30
+        assert get_query_start_minute(now, 5) == get_window_minute(now) - 5
+        with pytest.raises(ValueError):
+            get_query_start_minute(now, 0)
 
     def test_expires_at_is_one_hour_after_bucket_start(self):
         assert bucket_expires_at(100) == 100 * 60 + 3600
@@ -129,6 +137,13 @@ class TestSlidingWindow:
     def test_freshness_never_negative(self):
         b = self._bucket(0, BASE, views=1, updated_ms=BASE * 1000 - 500)
         assert build_sliding_window_features([b], BASE + 1, 5)["feature_freshness_ms"] == 0
+
+    def test_late_write_to_older_bucket_does_not_distort_freshness(self):
+        now = BASE + 300
+        older = self._bucket(0, BASE + 50, views=2, updated_ms=(BASE + 299) * 1000)
+        newest = self._bucket(4, BASE + 290, views=2, updated_ms=(BASE + 290) * 1000 + 400)
+        f = build_sliding_window_features([older, newest], now, 5)
+        assert f["feature_freshness_ms"] == 400
 
     def test_invalid_lookback(self):
         with pytest.raises(ValueError):
