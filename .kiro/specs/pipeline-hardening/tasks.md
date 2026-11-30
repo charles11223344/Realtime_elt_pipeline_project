@@ -7,7 +7,7 @@ This plan implements the approved `pipeline-hardening` requirements and Python d
 ## Tasks
 
 - [x] 1. Establish dependency and offline-test foundations
-  - [~] 1.1 Add portable dependency constraints and synchronize declarations
+  - [-] 1.1 Add portable dependency constraints and synchronize declarations
     - Create `constraints.txt` with the compatible Python 3.11/3.12 ranges from the design for runtime, training, CDK, testing, YAML parsing, Hypothesis, Ruff, coverage, and pip-audit dependencies; use no hashes, URLs, wheels, or platform-specific pins.
     - Update `requirements.txt`, `requirements-dev.txt`, and `pyproject.toml` so direct runtime and development dependencies use matching lower and upper bounds and local installs consistently apply `-c constraints.txt`.
     - Add `tests/test_dependencies.py` to parse all dependency surfaces, compare normalized names/extras and ranges, reject unbounded or hash-based declarations, and verify the TestClient-compatible FastAPI/Starlette floor.
