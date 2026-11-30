@@ -82,7 +82,7 @@ This plan implements the approved `pipeline-hardening` requirements and Python d
     - Extend `tests/test_local_backend.py` with repeated seeding, arbitrary pre-reset state, reset idempotence boundaries, refill/denial traces, unchanged-state denials, and shared-budget cases.
     - _Requirements: 21.2, 21.3, 21.6, 21.10, 21.13, 21.14, 21.16, 21.17_
 
-- [~] 5. Implement fixed-window API, health, routing, and safe public errors
+- [-] 5. Implement fixed-window API, health, routing, and safe public errors
   - [~] 5.1 Enforce shared user IDs, bounded queries, model compatibility, and fixed scoring
     - Refactor `api/app.py` to construct one dependency-owned `AppServices` value, validate model metadata before serving, and use the shared user-ID helper and one captured query time.
     - Accept only omitted or integer `lookback_minutes=5`; query `user_id` plus inclusive `window_min BETWEEN lower AND upper` with `Limit=6`, no pagination, and no backend call on invalid input; return `conversion_score` and exact Window Metadata, never `purchase_probability`.
