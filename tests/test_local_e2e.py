@@ -67,7 +67,7 @@ def test_local_burst_and_poison_pill_isolation(local_client):
 
     stats = local_client.get("/demo/stats").json()
     assert stats["dlq"]["total_messages"] == 1
-    assert "BROKEN-" in stats["dlq"]["recent_messages"][0]["raw_payload"]
+    assert "BROKEN-" in stats["dlq"]["recent_messages"][0]["payload_preview"]
     assert stats["pipeline"]["records_ingested"] == 41
 
 
