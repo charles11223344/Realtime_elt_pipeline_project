@@ -136,14 +136,14 @@ def test_dynamo_uses_sdk_decimal_acceptance_for_expression_values() -> None:
 
 def test_sqs_rejects_disallowed_or_oversized_bodies_before_capture() -> None:
     queue = StrictSQSQueue()
-    queue.send_message(QueueUrl="", MessageBody="allowed\ttext\nemoji: f642")
+    queue.send_message(QueueUrl="", MessageBody="allowed\ttext\nemoji: \U0001F642")
     before = queue.snapshot()
 
-    with pytest.raises(ValueError, match="U\+0000"):
+    with pytest.raises(ValueError, match=r"U\+0000"):
         queue.send_message(QueueUrl="", MessageBody="bad\x00body")
     assert queue.snapshot() == before
 
-    oversized = "f642" * (MAX_SQS_BODY_BYTES // 4 + 1)
+    oversized = "\U0001F642" * (MAX_SQS_BODY_BYTES // 4 + 1)
     with pytest.raises(ValueError, match="maximum"):
         queue.send_message(QueueUrl="", MessageBody=oversized)
     assert queue.snapshot() == before
