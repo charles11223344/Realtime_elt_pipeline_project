@@ -3,11 +3,6 @@
   "executionHistory": {
     "1.1 Add portable dependency constraints and synchronize declarations": [
       {
-        "executionId": "1e6ef2e1-33d9-4cd8-a93d-003c01fa7a0f",
-        "chatSessionId": "sess_0532c3bb-7577-4cf8-950e-4e5faeef316e",
-        "timestamp": 1796002882244
-      },
-      {
         "executionId": "c35138d2-2299-4512-a623-3bccb6ecd6e5",
         "chatSessionId": "sess_0532c3bb-7577-4cf8-950e-4e5faeef316e",
         "timestamp": 1796002939588
@@ -51,6 +46,11 @@
         "executionId": "73ecff7e-a729-4e10-bfcb-915353e36c53",
         "chatSessionId": "sess_521f6925-4b00-4514-918a-0d4015854128",
         "timestamp": 1796039050439
+      },
+      {
+        "executionId": "73ecff7e-a729-4e10-bfcb-915353e36c53",
+        "chatSessionId": "sess_521f6925-4b00-4514-918a-0d4015854128",
+        "timestamp": 1796039095348
       }
     ],
     "1.2 Configure deterministic Hypothesis execution and offline isolation": [
@@ -58,6 +58,16 @@
         "executionId": "c35138d2-2299-4512-a623-3bccb6ecd6e5",
         "chatSessionId": "sess_0532c3bb-7577-4cf8-950e-4e5faeef316e",
         "timestamp": 1796002939819
+      },
+      {
+        "executionId": "73ecff7e-a729-4e10-bfcb-915353e36c53",
+        "chatSessionId": "sess_521f6925-4b00-4514-918a-0d4015854128",
+        "timestamp": 1796039100094
+      },
+      {
+        "executionId": "73ecff7e-a729-4e10-bfcb-915353e36c53",
+        "chatSessionId": "sess_521f6925-4b00-4514-918a-0d4015854128",
+        "timestamp": 1796039187917
       }
     ],
     "1.3 Add strict reusable DynamoDB, SQS, and Kinesis test helpers": [
@@ -65,6 +75,16 @@
         "executionId": "c35138d2-2299-4512-a623-3bccb6ecd6e5",
         "chatSessionId": "sess_0532c3bb-7577-4cf8-950e-4e5faeef316e",
         "timestamp": 1796002939938
+      },
+      {
+        "executionId": "73ecff7e-a729-4e10-bfcb-915353e36c53",
+        "chatSessionId": "sess_521f6925-4b00-4514-918a-0d4015854128",
+        "timestamp": 1796039101480
+      },
+      {
+        "executionId": "73ecff7e-a729-4e10-bfcb-915353e36c53",
+        "chatSessionId": "sess_521f6925-4b00-4514-918a-0d4015854128",
+        "timestamp": 1796039189313
       }
     ],
     "2.1 Centralize user IDs, event validation, and fixed query boundaries": [
@@ -72,6 +92,11 @@
         "executionId": "c35138d2-2299-4512-a623-3bccb6ecd6e5",
         "chatSessionId": "sess_0532c3bb-7577-4cf8-950e-4e5faeef316e",
         "timestamp": 1796002940021
+      },
+      {
+        "executionId": "844c6da3-5002-45ad-bbd7-925ec143d953",
+        "chatSessionId": "sess_b92d29dd-bf50-4bd9-b925-129c278ccb73",
+        "timestamp": 1796039555032
       }
     ],
     "2.2 Make aggregation and feature construction use the approximate fixed window": [
@@ -79,6 +104,11 @@
         "executionId": "c35138d2-2299-4512-a623-3bccb6ecd6e5",
         "chatSessionId": "sess_0532c3bb-7577-4cf8-950e-4e5faeef316e",
         "timestamp": 1796002940105
+      },
+      {
+        "executionId": "844c6da3-5002-45ad-bbd7-925ec143d953",
+        "chatSessionId": "sess_b92d29dd-bf50-4bd9-b925-129c278ccb73",
+        "timestamp": 1796039555273
       }
     ],
     "2.3 Enforce metadata-rich JSON model artifacts and bounded scoring": [
@@ -86,6 +116,11 @@
         "executionId": "c35138d2-2299-4512-a623-3bccb6ecd6e5",
         "chatSessionId": "sess_0532c3bb-7577-4cf8-950e-4e5faeef316e",
         "timestamp": 1796002940205
+      },
+      {
+        "executionId": "844c6da3-5002-45ad-bbd7-925ec143d953",
+        "chatSessionId": "sess_b92d29dd-bf50-4bd9-b925-129c278ccb73",
+        "timestamp": 1796039555452
       }
     ],
     "2.4 Make training input and artifact generation deterministic": [
@@ -93,6 +128,11 @@
         "executionId": "c35138d2-2299-4512-a623-3bccb6ecd6e5",
         "chatSessionId": "sess_0532c3bb-7577-4cf8-950e-4e5faeef316e",
         "timestamp": 1796002940299
+      },
+      {
+        "executionId": "844c6da3-5002-45ad-bbd7-925ec143d953",
+        "chatSessionId": "sess_b92d29dd-bf50-4bd9-b925-129c278ccb73",
+        "timestamp": 1796039555630
       }
     ],
     "3.1 Refactor Lambda handling behind an injected batch processor": [
@@ -539,6 +579,25 @@
         "executionId": "73ecff7e-a729-4e10-bfcb-915353e36c53",
         "chatSessionId": "sess_521f6925-4b00-4514-918a-0d4015854128",
         "timestamp": 1796039036549
+      }
+    ],
+    "2. Fix shared validation, feature, model, and training contracts": [
+      {
+        "executionId": "844c6da3-5002-45ad-bbd7-925ec143d953",
+        "chatSessionId": "sess_b92d29dd-bf50-4bd9-b925-129c278ccb73",
+        "timestamp": 1796039221487
+      },
+      {
+        "executionId": "844c6da3-5002-45ad-bbd7-925ec143d953",
+        "chatSessionId": "sess_b92d29dd-bf50-4bd9-b925-129c278ccb73",
+        "timestamp": 1796039539695
+      }
+    ],
+    "3. Integrate event-time safety, poison isolation, replay, and sequence ordering": [
+      {
+        "executionId": "0c47c934-4c9e-418b-a880-b9088135e033",
+        "chatSessionId": "sess_5effa4f1-4cfb-433d-aa3d-dea45bf3ac00",
+        "timestamp": 1796039568144
       }
     ]
   }

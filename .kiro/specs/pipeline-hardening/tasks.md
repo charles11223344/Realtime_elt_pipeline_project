@@ -7,50 +7,50 @@ This plan implements the approved `pipeline-hardening` requirements and Python d
 ## Tasks
 
 - [x] 1. Establish dependency and offline-test foundations
-  - [-] 1.1 Add portable dependency constraints and synchronize declarations
+  - [x] 1.1 Add portable dependency constraints and synchronize declarations
     - Create `constraints.txt` with the compatible Python 3.11/3.12 ranges from the design for runtime, training, CDK, testing, YAML parsing, Hypothesis, Ruff, coverage, and pip-audit dependencies; use no hashes, URLs, wheels, or platform-specific pins.
     - Update `requirements.txt`, `requirements-dev.txt`, and `pyproject.toml` so direct runtime and development dependencies use matching lower and upper bounds and local installs consistently apply `-c constraints.txt`.
     - Add `tests/test_dependencies.py` to parse all dependency surfaces, compare normalized names/extras and ranges, reject unbounded or hash-based declarations, and verify the TestClient-compatible FastAPI/Starlette floor.
     - _Requirements: 10.1, 23.1, 23.2, 23.3, 23.4, 23.5_
 
-  - [~] 1.2 Configure deterministic Hypothesis execution and offline isolation
+  - [x] 1.2 Configure deterministic Hypothesis execution and offline isolation
     - Register the `property` marker and Hypothesis profiles in `tests/conftest.py`; when `CI=true`, use deterministic generation, at least 100 examples per property, `deadline=None`, and no example database.
     - Add `.hypothesis/` to `.gitignore` without ignoring `.kiro/`; provide reusable injected clocks and test guards that reject functional-test network access and sleeping in time-dependent tests.
     - Add focused configuration tests that verify the active CI profile, marker, cache exclusion, network isolation, and fake-clock contract on Python 3.11 and 3.12.
     - _Requirements: 10.6, 10.7, 10.8, 10.10, 10.11, 10.12, 23.10_
 
-  - [~] 1.3 Add strict reusable DynamoDB, SQS, and Kinesis test helpers
+  - [x] 1.3 Add strict reusable DynamoDB, SQS, and Kinesis test helpers
     - Create `tests/property_helpers.py` with deterministic Kinesis record builders, defensive state snapshots, failure schedules, and in-memory DynamoDB and SQS fakes.
     - Pass every fake DynamoDB key and numeric expression value through boto3 `TypeSerializer` before mutation; reject every body above 262,144 UTF-8 bytes or containing a character outside `SQS_Allowed_Characters` before the fake SQS queue captures it.
     - Add focused helper tests proving rejection happens before mutation, snapshots cannot mutate stored state, and the helpers need no credentials, endpoints, or network calls.
     - _Requirements: 10.3, 10.4, 10.5_
 
-- [ ] 2. Fix shared validation, feature, model, and training contracts
-  - [~] 2.1 Centralize user IDs, event validation, and fixed query boundaries
+- [x] 2. Fix shared validation, feature, model, and training contracts
+  - [x] 2.1 Centralize user IDs, event validation, and fixed query boundaries
     - Update `shared/features.py` with `USER_ID_PATTERN`, `MAX_USER_ID_LENGTH`, `MAX_TIMESTAMP`, `FIXED_LOOKBACK_MINUTES`, `validate_user_id`, and `get_query_boundary` as the shared ingestion/serving contract.
     - Make `validate_event` total over values returned by `json.loads`: reject non-object inputs, array/object event types, invalid user IDs, booleans/non-integers, timestamps outside `1..MAX_TIMESTAMP`, and normalize every rejection to `ValueError`; accepted output must contain exactly the three normalized fields and be idempotent.
     - Extend `tests/test_features.py` with boundary, exception-type, extra-key, shared-pattern, and exact fixed-boundary examples.
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.9, 15.1_
 
-  - [~] 2.2 Make aggregation and feature construction use the approximate fixed window
+  - [x] 2.2 Make aggregation and feature construction use the approximate fixed window
     - Update `aggregate_batch_by_bucket`, `build_sliding_window_features`, and `to_model_input` in `shared/features.py` to preserve the ordered tie rules, filter by inclusive active minute keys, ignore future/old buckets, divide events by five, and return deterministic last-event fields independent of bucket order.
     - Preserve the documented whole-oldest-minute behavior, null empty-state fields, non-negative freshness, recency below 360 seconds for active buckets, and a finite `MODEL_FEATURES` vector whose recency is clamped to 0 through 300 seconds.
     - Extend `tests/test_features.py` with conservation, ordering/tie, empty-window, future-minute, all 60 cutoff offsets, distinct-minute permutation, and finite-vector examples.
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 12.7, 15.5, 15.6, 15.7, 15.8, 15.9, 15.10, 15.11, 15.12, 15.13_
 
-  - [~] 2.3 Enforce metadata-rich JSON model artifacts and bounded scoring
+  - [x] 2.3 Enforce metadata-rich JSON model artifacts and bounded scoring
     - Add immutable artifact metadata support to `shared/model.py` and require schema version 1, five-minute lookback, 600-second label horizon, synthetic-data marker, seed, complete training configuration, non-empty model version, finite metrics, exact feature order, and consistent vector lengths.
     - Normalize numeric conversion failures to `ValueError`, reject non-finite model inputs and NaN linear scores, preserve stable 0/1 saturation when finite arithmetic overflows, and round-trip all metadata through `to_dict`, `json.dumps`, and `from_json`.
     - Extend `tests/test_model.py` with missing/malformed metadata, dimension, non-finite, conversion, overflow, saturation, and complete JSON round-trip cases.
     - _Requirements: 8.2, 8.3, 8.8, 17.1, 17.2, 17.3, 17.4, 17.5, 17.6, 18.9_
 
-  - [~] 2.4 Make training input and artifact generation deterministic
+  - [x] 2.4 Make training input and artifact generation deterministic
     - Extract a reusable JSONL loader in `scripts/train_model.py` that skips blank, malformed, parser-over-nested, and schema-invalid lines while retaining valid normalized events in source order.
     - Emit only positive integer epoch-second events, write the complete default training configuration and same-run metrics into artifact metadata, and derive `model_version` from canonical model content rather than wall-clock time.
     - Extend `tests/test_training.py` with invalid-line continuation, deterministic repeated temporary outputs, epoch-second producers, metadata completeness, and `LogisticModel` acceptance; do not replace `models/model.json` in this task.
     - _Requirements: 8.2, 8.3, 8.8, 11.7, 14.21_
 
-- [ ] 3. Integrate event-time safety, poison isolation, replay, and sequence ordering
+- [-] 3. Integrate event-time safety, poison isolation, replay, and sequence ordering
   - [~] 3.1 Refactor Lambda handling behind an injected batch processor
     - Introduce `process_batch` in `lambda_fn/lambda_function.py` with injected DynamoDB table, SQS client, DLQ URL, and `ProcessClock`; keep `lambda_handler` as the thin AWS dependency wrapper.
     - Capture processing time once, use strict base64/UTF-8/JSON/schema stages, isolate parser recursion and timestamps above `MAX_TIMESTAMP`, reject timestamps beyond the five-minute future allowance, and classify processing-time millisecond timestamps with the sanitized epoch-seconds reason.
