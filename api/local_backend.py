@@ -397,15 +397,14 @@ class LocalMutationRateLimiter:
         return tokens, effective_now
 
     def reserve(self) -> int | None:
-        """Consume one token, or return the integer delay until one is available."""
+        """Consume one token, or return a delay without mutating denied state."""
 
         with self._lock:
             tokens, effective_now = self._refilled_tokens(_clock_time(self._clock))
-            self._last_refill_time = effective_now
             if tokens >= 1.0:
                 self._tokens = tokens - 1.0
+                self._last_refill_time = effective_now
                 return None
-            self._tokens = tokens
             seconds = (1.0 - tokens) / self._refill_per_second
             return max(1, math.ceil(seconds))
 
@@ -654,6 +653,8 @@ class LocalKinesisPipeline:
         """Apply the fixed demo seed at most once until a reset clears state."""
 
         with self._lock:
+            if self.seed_applied:
+                return False
             return self._seed_once_locked(int(_clock_time(self.clock)))
 
     def _seed_once_locked(self, seed_time: int) -> bool:
@@ -835,6 +836,9 @@ class LocalKinesisPipeline:
         """Return safe aggregate demo metadata and defensive recent entries."""
 
         with self._lock:
+            active_buckets = self.table.bucket_count()
+            table_stats = self.table.stats
+            recent_dlq_messages = self.dlq.recent_messages(limit=10)
             return copy.deepcopy(
                 {
                     "mode": "local",
@@ -853,8 +857,8 @@ class LocalKinesisPipeline:
                     },
                     "pipeline": dict(self._metrics),
                     "dynamodb": {
-                        **self.table.stats,
-                        "active_buckets": self.table.bucket_count(),
+                        **table_stats,
+                        "active_buckets": active_buckets,
                     },
                     "archive": {
                         "retained_records": len(self._archive),
@@ -862,8 +866,10 @@ class LocalKinesisPipeline:
                     },
                     "dlq": {
                         "total_messages": self.dlq.total_received,
-                        "retained_messages": len(self.dlq.recent_messages(self.dlq_limit)),
-                        "recent_messages": self.dlq.recent_messages(limit=10),
+                        "retained_messages": len(
+                            self.dlq.recent_messages(self.dlq_limit)
+                        ),
+                        "recent_messages": recent_dlq_messages,
                     },
                 }
             )

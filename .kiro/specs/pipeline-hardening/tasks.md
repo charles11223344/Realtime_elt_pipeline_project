@@ -69,7 +69,7 @@ This plan implements the approved `pipeline-hardening` requirements and Python d
     - Extend `tests/test_lambda.py` with duplicate delivery, lowest-failure redelivery, transient bucket failure convergence, late/out-of-order/allowed-future visibility, 129-digit boundaries, DLQ redelivery, and exact ordered failure cases.
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 14.18, 15.16, 15.17, 15.18, 15.19, 15.21, 16.1, 16.2, 16.3, 16.4_
 
-- [-] 4. Make local demo state deterministic, bounded, and clock-driven
+- [x] 4. Make local demo state deterministic, bounded, and clock-driven
   - [~] 4.1 Refactor the local backend around owned dependencies and hard capacity bounds
     - Update `api/local_backend.py` so each `LocalKinesisPipeline` owns its clock, re-entrant lock, RNG, table, archive, DLQ, counters, sequence state, and injected `process_batch` dependencies instead of swapping Lambda globals.
     - Parse positive local capacity settings, physically purge observed expired buckets, cap all three collections, and deterministically evict the bucket with minimum `(expires_at, user_id, window_min)` or the oldest archive/DLQ insertion.
