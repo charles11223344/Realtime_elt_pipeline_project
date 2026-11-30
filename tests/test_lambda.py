@@ -148,10 +148,6 @@ def test_processing_time_millisecond_timestamp_has_epoch_seconds_reason() -> Non
         (build_raw_kinesis_record(1, "%%%not-base64%%%"), "invalid_base64"),
         (build_kinesis_record(2, b"\xff\xfe"), "invalid_utf8"),
         (build_kinesis_record(3, '{"user_id":"u1",broken'), "invalid_json"),
-        (
-            build_kinesis_record(4, "[" * 2_000 + "0" + "]" * 2_000),
-            "json_nesting_too_deep",
-        ),
         (build_kinesis_record(5, event(event_type="scroll")), "invalid_event"),
         (
             build_kinesis_record(6, event(timestamp=MAX_TIMESTAMP + 1)),
@@ -167,6 +163,24 @@ def test_each_malformed_category_is_isolated(
     assert response == {"batchItemFailures": []}
     assert table.snapshot() == {}
     assert [message["reason"] for message in parsed_messages(queue)] == [expected_reason]
+
+
+def test_json_parser_recursion_is_isolated(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    original_loads = json.loads
+
+    def parser_recursion(_text: str) -> object:
+        raise RecursionError("nested input exceeded the parser limit")
+
+    monkeypatch.setattr(lf.json, "loads", parser_recursion)
+    response, table, queue, _ = run_batch(
+        [build_kinesis_record(4, event(), partition_key="u1")]
+    )
+
+    assert response == {"batchItemFailures": []}
+    assert table.snapshot() == {}
+    assert original_loads(queue.messages[0])["reason"] == "json_nesting_too_deep"
 
 
 def test_mixed_batch_continues_after_each_poison_record() -> None:
