@@ -54,7 +54,7 @@ class OfflineNetworkAccessError(AssertionError):
     """Raised when a functional test attempts to open a network connection."""
 
 
-class TestSleepError(AssertionError):
+class SleepNotAllowedError(AssertionError):
     """Raised when a fake-clock test attempts to wait on wall-clock time."""
 
 
@@ -127,7 +127,7 @@ def no_sleep(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     """Reject real sleeping in tests that use an injected process clock."""
 
     def reject_sleep(*_args: object, **_kwargs: object) -> None:
-        raise TestSleepError("Time-dependent tests must advance an injected clock")
+        raise SleepNotAllowedError("Time-dependent tests must advance an injected clock")
 
     monkeypatch.setattr(time, "sleep", reject_sleep)
     yield
