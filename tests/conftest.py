@@ -138,3 +138,44 @@ def fake_clock(no_sleep: None) -> MutableClock:
     """Return a deterministic clock and activate the no-sleep guard."""
 
     return MutableClock()
+
+
+@pytest.fixture
+def valid_model():
+    """Return a small metadata-compatible serving model for API tests."""
+
+    from shared.features import MODEL_FEATURES
+    from shared.model import LogisticModel
+
+    return LogisticModel.from_dict(
+        {
+            "feature_names": list(MODEL_FEATURES),
+            "coefficients": [0.2, 0.3, 0.1, 0.4, 0.1, -0.5],
+            "intercept": -0.25,
+            "means": [5.0, 2.0, 7.0, 0.3, 1.4, 60.0],
+            "scales": [3.0, 1.5, 4.0, 0.4, 1.0, 50.0],
+            "metadata": {
+                "schema_version": 1,
+                "feature_lookback_minutes": 5,
+                "label_horizon_seconds": 600,
+                "synthetic_data": True,
+                "training_seed": 7,
+                "training_config": {
+                    "users": 3000,
+                    "duration_seconds": 7200,
+                    "lookback_minutes": 5,
+                    "label_horizon_seconds": 600,
+                    "sample_every_seconds": 120,
+                    "train_fraction": 0.8,
+                    "class_weight": "balanced",
+                    "calibrated": False,
+                },
+                "model_version": "sha256:api-test-model",
+                "test_metrics": {
+                    "train_samples": 100,
+                    "test_samples": 25,
+                    "test_auc": 0.75,
+                },
+            },
+        }
+    )
