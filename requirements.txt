@@ -1,4 +1,6 @@
+-c constraints.txt
+
 # Inference API + scripts runtime
-boto3>=1.34
-fastapi>=0.110
-uvicorn[standard]>=0.29
+boto3>=1.34,<2
+fastapi>=0.115,<1
+uvicorn[standard]>=0.29,<1
