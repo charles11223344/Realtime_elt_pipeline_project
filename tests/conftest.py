@@ -1,7 +1,17 @@
+from __future__ import annotations
+
+import math
 import os
+import socket
 import sys
 import tempfile
+import time
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Iterator
+
+import pytest
+from hypothesis import settings
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -9,8 +19,122 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 os.environ.setdefault("AWS_DEFAULT_REGION", "us-east-1")
 os.environ.setdefault("AWS_ACCESS_KEY_ID", "testing")
 os.environ.setdefault("AWS_SECRET_ACCESS_KEY", "testing")
+os.environ.setdefault("AWS_EC2_METADATA_DISABLED", "true")
 # Isolate jsii cache under temp dir for CI and sandboxed test runs.
 os.environ.setdefault(
     "JSII_RUNTIME_PACKAGE_CACHE_ROOT",
     str(Path(tempfile.gettempdir()) / "realtime-elt-jsii-cache"),
 )
+
+LOCAL_HYPOTHESIS_PROFILE = "local"
+CI_HYPOTHESIS_PROFILE = "ci"
+
+settings.register_profile(
+    LOCAL_HYPOTHESIS_PROFILE,
+    settings(deadline=None),
+)
+settings.register_profile(
+    CI_HYPOTHESIS_PROFILE,
+    settings(
+        database=None,
+        deadline=None,
+        derandomize=True,
+        max_examples=100,
+    ),
+)
+ACTIVE_HYPOTHESIS_PROFILE = (
+    CI_HYPOTHESIS_PROFILE
+    if os.environ.get("CI", "").casefold() == "true"
+    else LOCAL_HYPOTHESIS_PROFILE
+)
+settings.load_profile(ACTIVE_HYPOTHESIS_PROFILE)
+
+
+class OfflineNetworkAccessError(AssertionError):
+    """Raised when a functional test attempts to open a network connection."""
+
+
+class TestSleepError(AssertionError):
+    """Raised when a fake-clock test attempts to wait on wall-clock time."""
+
+
+@dataclass
+class MutableClock:
+    """Small injected clock for deterministic time-dependent tests."""
+
+    current: float = 1_700_000_000.0
+
+    def __post_init__(self) -> None:
+        self.current = self._finite(self.current, "current")
+
+    @staticmethod
+    def _finite(value: float, name: str) -> float:
+        try:
+            result = float(value)
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"{name} must be a finite number") from exc
+        if not math.isfinite(result):
+            raise ValueError(f"{name} must be a finite number")
+        return result
+
+    def time(self) -> float:
+        return self.current
+
+    def __call__(self) -> float:
+        return self.time()
+
+    def set(self, value: float) -> float:
+        self.current = self._finite(value, "clock value")
+        return self.current
+
+    def advance(self, seconds: float) -> float:
+        delta = self._finite(seconds, "seconds")
+        if delta < 0:
+            raise ValueError("seconds must be non-negative")
+        self.current += delta
+        return self.current
+
+
+# A concise alias for tests that prefer the design document's terminology.
+FakeClock = MutableClock
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    config.addinivalue_line(
+        "markers",
+        "property: generated invariant test run by the offline property suite",
+    )
+
+
+@pytest.fixture(autouse=True)
+def offline_network_guard(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """Reject socket-based network access in every functional test."""
+
+    def reject_network(*_args: object, **_kwargs: object) -> None:
+        raise OfflineNetworkAccessError(
+            "Functional tests must not access AWS, Render, or any network service"
+        )
+
+    monkeypatch.setattr(socket, "create_connection", reject_network)
+    monkeypatch.setattr(socket, "getaddrinfo", reject_network)
+    monkeypatch.setattr(socket.socket, "connect", reject_network)
+    monkeypatch.setattr(socket.socket, "connect_ex", reject_network)
+    yield
+
+
+@pytest.fixture
+def no_sleep(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """Reject real sleeping in tests that use an injected process clock."""
+
+    def reject_sleep(*_args: object, **_kwargs: object) -> None:
+        raise TestSleepError("Time-dependent tests must advance an injected clock")
+
+    monkeypatch.setattr(time, "sleep", reject_sleep)
+    yield
+
+
+@pytest.fixture
+def fake_clock(no_sleep: None) -> MutableClock:
+    """Return a deterministic clock and activate the no-sleep guard."""
+
+    return MutableClock()
