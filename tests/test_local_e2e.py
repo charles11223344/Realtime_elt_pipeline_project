@@ -13,10 +13,12 @@ from api import app as api_module
 
 
 @pytest.fixture
-def local_client(monkeypatch):
+def local_client(monkeypatch, valid_model):
     monkeypatch.setenv("LOCAL_MODE", "true")
+    monkeypatch.setenv("PUBLIC_DEMO", "true")
     monkeypatch.delenv("LOCAL_SEED_DEMO", raising=False)
     monkeypatch.delenv("TABLE_NAME", raising=False)
+    monkeypatch.setattr(api_module, "load_model", lambda: valid_model)
     with TestClient(api_module.app) as client:
         yield client
 
@@ -25,16 +27,16 @@ def test_local_health_and_dashboard(local_client):
     health = local_client.get("/health")
     assert health.status_code == 200
     body = health.json()
-    assert body["status"] == "ok"
+    assert body["status"] == "ready"
     assert body["mode"] == "local"
-    assert body["demo_enabled"] is True
+    assert body["public_demo"] is True
 
     dash = local_client.get("/dashboard")
     assert dash.status_code == 200
     assert "Realtime Feature Pipeline" in dash.text
 
 
-def test_local_single_events_and_probability_response(local_client):
+def test_local_single_events_and_conversion_score_response(local_client):
     idle = local_client.get("/predict/alice").json()
     assert idle["features"]["total_events_5m"] == 0
     assert idle["feature_freshness_ms"] is None
@@ -50,7 +52,7 @@ def test_local_single_events_and_probability_response(local_client):
     assert active["features"]["total_events_5m"] == 5
     assert active["features"]["ctr_5m"] == pytest.approx(1.5)
     assert active["feature_freshness_ms"] is not None
-    assert active["purchase_probability"] > idle["purchase_probability"]
+    assert active["conversion_score"] > idle["conversion_score"]
 
 
 def test_local_burst_and_poison_pill_isolation(local_client):
@@ -87,7 +89,7 @@ def test_local_throttle_and_idempotent_replay(local_client):
 
 def test_local_sliding_window_includes_boundary_minute_bucket(local_client):
     """Regression test: events 4m30s ago in bucket (M-5) must NOT be dropped."""
-    pipeline = local_client.app.state.local_pipeline
+    pipeline = local_client.app.state.services.pipeline
     ts_4m30s_ago = int(time.time()) - 270
     pipeline.put_record(
         StreamName=pipeline.stream_name,
@@ -100,7 +102,7 @@ def test_local_sliding_window_includes_boundary_minute_bucket(local_client):
 
 
 def test_local_ttl_hides_expired_buckets(local_client):
-    pipeline = local_client.app.state.local_pipeline
+    pipeline = local_client.app.state.services.pipeline
     two_hours_ago = int(time.time()) - 7200
     pipeline.put_record(
         StreamName=pipeline.stream_name,
@@ -108,5 +110,5 @@ def test_local_ttl_hides_expired_buckets(local_client):
         PartitionKey="expired-user",
     )
     # Bucket TTL is bucket_start + 3600s, which is already in the past.
-    pred = local_client.get("/predict/expired-user?lookback_minutes=60").json()
+    pred = local_client.get("/predict/expired-user?lookback_minutes=5").json()
     assert pred["features"]["total_events_5m"] == 0

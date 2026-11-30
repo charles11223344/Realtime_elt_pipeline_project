@@ -400,17 +400,17 @@ def health_live() -> dict[str, str]:
     return {"status": "live"}
 
 
-@app.get("/health/ready")
+@app.get("/health/ready", response_model=None)
 def health_ready(request: Request) -> dict[str, object] | JSONResponse:
     return _readiness_response(request)
 
 
-@app.get("/health")
+@app.get("/health", response_model=None)
 def health(request: Request) -> dict[str, object] | JSONResponse:
     return _readiness_response(request)
 
 
-@app.get("/predict/{user_id}")
+@app.get("/predict/{user_id}", response_model=None)
 def predict(
     request: Request,
     user_id: str = UserId,
@@ -558,7 +558,7 @@ def _public_demo_stats(services: AppServices) -> dict[str, object]:
     }
 
 
-@app.post("/demo/event/{user_id}")
+@app.post("/demo/event/{user_id}", response_model=None)
 def demo_event(
     request: Request,
     user_id: str = UserId,
@@ -587,7 +587,7 @@ def demo_event(
     }
 
 
-@app.post("/demo/burst/{user_id}")
+@app.post("/demo/burst/{user_id}", response_model=None)
 def demo_burst(
     request: Request,
     user_id: str = UserId,
@@ -634,7 +634,7 @@ def demo_burst(
     }
 
 
-@app.post("/demo/poison/{user_id}")
+@app.post("/demo/poison/{user_id}", response_model=None)
 def demo_poison(
     request: Request,
     user_id: str = UserId,
