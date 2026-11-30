@@ -176,6 +176,11 @@
         "executionId": "c35138d2-2299-4512-a623-3bccb6ecd6e5",
         "chatSessionId": "sess_0532c3bb-7577-4cf8-950e-4e5faeef316e",
         "timestamp": 1796002940709
+      },
+      {
+        "executionId": "531bd178-ea38-4329-9a83-2c61b7fb66e5",
+        "chatSessionId": "sess_b2038c27-6f41-4517-b3fd-a27abb0b261b",
+        "timestamp": 1796040267311
       }
     ],
     "4.2 Add idempotent seeding, complete reset, and one shared token bucket": [
@@ -183,6 +188,11 @@
         "executionId": "c35138d2-2299-4512-a623-3bccb6ecd6e5",
         "chatSessionId": "sess_0532c3bb-7577-4cf8-950e-4e5faeef316e",
         "timestamp": 1796002940795
+      },
+      {
+        "executionId": "531bd178-ea38-4329-9a83-2c61b7fb66e5",
+        "chatSessionId": "sess_b2038c27-6f41-4517-b3fd-a27abb0b261b",
+        "timestamp": 1796040268626
       }
     ],
     "5.1 Enforce shared user IDs, bounded queries, model compatibility, and fixed scoring": [

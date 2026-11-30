@@ -70,13 +70,13 @@ This plan implements the approved `pipeline-hardening` requirements and Python d
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 14.18, 15.16, 15.17, 15.18, 15.19, 15.21, 16.1, 16.2, 16.3, 16.4_
 
 - [x] 4. Make local demo state deterministic, bounded, and clock-driven
-  - [~] 4.1 Refactor the local backend around owned dependencies and hard capacity bounds
+  - [x] 4.1 Refactor the local backend around owned dependencies and hard capacity bounds
     - Update `api/local_backend.py` so each `LocalKinesisPipeline` owns its clock, re-entrant lock, RNG, table, archive, DLQ, counters, sequence state, and injected `process_batch` dependencies instead of swapping Lambda globals.
     - Parse positive local capacity settings, physically purge observed expired buckets, cap all three collections, and deterministically evict the bucket with minimum `(expires_at, user_id, window_min)` or the oldest archive/DLQ insertion.
     - Add `tests/test_local_backend.py` cases for concurrent isolation, non-mutating readiness, TTL purge, deterministic capacity ties, defensive snapshots, invalid configuration, and no sleeping.
     - _Requirements: 10.12, 20.3, 21.1, 21.9, 21.10, 21.11, 21.16, 21.17_
 
-  - [~] 4.2 Add idempotent seeding, complete reset, and one shared token bucket
+  - [x] 4.2 Add idempotent seeding, complete reset, and one shared token bucket
     - Implement `seed_once`, reset, generation/seed metadata, deterministic RNG reset, and exactly six views plus two clicks for `demo-user-1` at one injected clock second with no purchase.
     - Add one process-local token bucket shared by every mutation route, with validated positive capacity/window settings, integer retry delay calculation, and reservation before any state mutation; reset must clear all state and reinitialize the limiter as designed before reseeding once.
     - Extend `tests/test_local_backend.py` with repeated seeding, arbitrary pre-reset state, reset idempotence boundaries, refill/denial traces, unchanged-state denials, and shared-budget cases.
