@@ -140,6 +140,11 @@
         "executionId": "c35138d2-2299-4512-a623-3bccb6ecd6e5",
         "chatSessionId": "sess_0532c3bb-7577-4cf8-950e-4e5faeef316e",
         "timestamp": 1796002940412
+      },
+      {
+        "executionId": "0c47c934-4c9e-418b-a880-b9088135e033",
+        "chatSessionId": "sess_5effa4f1-4cfb-433d-aa3d-dea45bf3ac00",
+        "timestamp": 1796039900661
       }
     ],
     "3.2 Build bounded digest-and-preview DLQ envelopes": [
@@ -147,6 +152,11 @@
         "executionId": "c35138d2-2299-4512-a623-3bccb6ecd6e5",
         "chatSessionId": "sess_0532c3bb-7577-4cf8-950e-4e5faeef316e",
         "timestamp": 1796002940515
+      },
+      {
+        "executionId": "0c47c934-4c9e-418b-a880-b9088135e033",
+        "chatSessionId": "sess_5effa4f1-4cfb-433d-aa3d-dea45bf3ac00",
+        "timestamp": 1796039902480
       }
     ],
     "3.3 Complete one-shard replay idempotency and 129-digit watermarks": [
@@ -154,6 +164,11 @@
         "executionId": "c35138d2-2299-4512-a623-3bccb6ecd6e5",
         "chatSessionId": "sess_0532c3bb-7577-4cf8-950e-4e5faeef316e",
         "timestamp": 1796002940614
+      },
+      {
+        "executionId": "0c47c934-4c9e-418b-a880-b9088135e033",
+        "chatSessionId": "sess_5effa4f1-4cfb-433d-aa3d-dea45bf3ac00",
+        "timestamp": 1796039903791
       }
     ],
     "4.1 Refactor the local backend around owned dependencies and hard capacity bounds": [
@@ -598,6 +613,18 @@
         "executionId": "0c47c934-4c9e-418b-a880-b9088135e033",
         "chatSessionId": "sess_5effa4f1-4cfb-433d-aa3d-dea45bf3ac00",
         "timestamp": 1796039568144
+      },
+      {
+        "executionId": "0c47c934-4c9e-418b-a880-b9088135e033",
+        "chatSessionId": "sess_5effa4f1-4cfb-433d-aa3d-dea45bf3ac00",
+        "timestamp": 1796039891623
+      }
+    ],
+    "4. Make local demo state deterministic, bounded, and clock-driven": [
+      {
+        "executionId": "531bd178-ea38-4329-9a83-2c61b7fb66e5",
+        "chatSessionId": "sess_b2038c27-6f41-4517-b3fd-a27abb0b261b",
+        "timestamp": 1796039915332
       }
     ]
   }

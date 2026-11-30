@@ -50,26 +50,26 @@ This plan implements the approved `pipeline-hardening` requirements and Python d
     - Extend `tests/test_training.py` with invalid-line continuation, deterministic repeated temporary outputs, epoch-second producers, metadata completeness, and `LogisticModel` acceptance; do not replace `models/model.json` in this task.
     - _Requirements: 8.2, 8.3, 8.8, 11.7, 14.21_
 
-- [-] 3. Integrate event-time safety, poison isolation, replay, and sequence ordering
-  - [~] 3.1 Refactor Lambda handling behind an injected batch processor
+- [x] 3. Integrate event-time safety, poison isolation, replay, and sequence ordering
+  - [x] 3.1 Refactor Lambda handling behind an injected batch processor
     - Introduce `process_batch` in `lambda_fn/lambda_function.py` with injected DynamoDB table, SQS client, DLQ URL, and `ProcessClock`; keep `lambda_handler` as the thin AWS dependency wrapper.
     - Capture processing time once, use strict base64/UTF-8/JSON/schema stages, isolate parser recursion and timestamps above `MAX_TIMESTAMP`, reject timestamps beyond the five-minute future allowance, and classify processing-time millisecond timestamps with the sanitized epoch-seconds reason.
     - Extend `tests/test_lambda.py` with boundary timestamps, injected-clock behavior, malformed categories, mixed valid/poison batches, and continuation after each poison record.
     - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.9, 14.10_
 
-  - [~] 3.2 Build bounded digest-and-preview DLQ envelopes
+  - [x] 3.2 Build bounded digest-and-preview DLQ envelopes
     - Add a pure DLQ envelope builder that hashes the complete `Payload_Digest_Input`, retains a complete-or-prefix preview capped at 4,096 code points and 16,384 source UTF-8 bytes, sets truncation exactly, and emits only the required allowlisted fields with sanitized reasons.
     - Serialize compact ASCII JSON with no `raw_payload`, non-finite value, disallowed SQS character, or body above 262,144 UTF-8 bytes; keep source ARN optional and receive time clock-derived.
     - Extend `tests/test_lambda.py` with valid text, strict-base64 fallback, invalid UTF-8, control characters, CJK, emoji, hostile large input, exact digest/truncation checks, final size checks, and failed-send behavior using the strict SQS fake.
     - _Requirements: 14.7, 14.8, 14.11, 14.12, 14.13, 14.14, 14.15, 14.16, 14.17, 14.20_
 
-  - [~] 3.3 Complete one-shard replay idempotency and 129-digit watermarks
+  - [x] 3.3 Complete one-shard replay idempotency and 129-digit watermarks
     - Set `SEQ_WIDTH=129`; make `pad_seq` accept only one through 129 ASCII decimal digits and reject empty, signed, whitespace, Unicode-digit, non-decimal, or over-width input.
     - Preserve conditional watermark retry behavior, event-time bucket writes, maximum timestamps, equal-time sequence ordering, exact TTL formula, poison redelivery identity, and unique current-batch failure identifiers in batch order.
     - Extend `tests/test_lambda.py` with duplicate delivery, lowest-failure redelivery, transient bucket failure convergence, late/out-of-order/allowed-future visibility, 129-digit boundaries, DLQ redelivery, and exact ordered failure cases.
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 14.18, 15.16, 15.17, 15.18, 15.19, 15.21, 16.1, 16.2, 16.3, 16.4_
 
-- [ ] 4. Make local demo state deterministic, bounded, and clock-driven
+- [-] 4. Make local demo state deterministic, bounded, and clock-driven
   - [~] 4.1 Refactor the local backend around owned dependencies and hard capacity bounds
     - Update `api/local_backend.py` so each `LocalKinesisPipeline` owns its clock, re-entrant lock, RNG, table, archive, DLQ, counters, sequence state, and injected `process_batch` dependencies instead of swapping Lambda globals.
     - Parse positive local capacity settings, physically purge observed expired buckets, cap all three collections, and deterministically evict the bucket with minimum `(expires_at, user_id, window_min)` or the oldest archive/DLQ insertion.
@@ -82,7 +82,7 @@ This plan implements the approved `pipeline-hardening` requirements and Python d
     - Extend `tests/test_local_backend.py` with repeated seeding, arbitrary pre-reset state, reset idempotence boundaries, refill/denial traces, unchanged-state denials, and shared-budget cases.
     - _Requirements: 21.2, 21.3, 21.6, 21.10, 21.13, 21.14, 21.16, 21.17_
 
-- [ ] 5. Implement fixed-window API, health, routing, and safe public errors
+- [~] 5. Implement fixed-window API, health, routing, and safe public errors
   - [~] 5.1 Enforce shared user IDs, bounded queries, model compatibility, and fixed scoring
     - Refactor `api/app.py` to construct one dependency-owned `AppServices` value, validate model metadata before serving, and use the shared user-ID helper and one captured query time.
     - Accept only omitted or integer `lookback_minutes=5`; query `user_id` plus inclusive `window_min BETWEEN lower AND upper` with `Limit=6`, no pagination, and no backend call on invalid input; return `conversion_score` and exact Window Metadata, never `purchase_probability`.
@@ -103,7 +103,7 @@ This plan implements the approved `pipeline-hardening` requirements and Python d
     - Extend `tests/test_api.py` with local/AWS route visibility, deterministic reset/reseed, invalid burst no-op, shared throttling, read availability under throttling, and clock-injected timestamps.
     - _Requirements: 14.21, 21.2, 21.3, 21.5, 21.6, 21.7, 21.8, 21.12, 21.13, 21.14, 21.15, 21.16, 21.17_
 
-- [ ] 6. Add portable Render container startup and a static Blueprint
+- [~] 6. Add portable Render container startup and a static Blueprint
   - [~] 6.1 Add the validated one-worker launcher and constrained non-root container
     - Create `scripts/start_api.py` to parse `PORT` as an integer in `1..65535`, default to 8000 when absent, and run Uvicorn on `0.0.0.0` with exactly one worker.
     - Update `Dockerfile` to install through `constraints.txt`, copy the launcher, retain a non-root runtime user, use the launcher as `CMD`, and make the health check target the validated assigned port and `/health/ready`.
@@ -122,7 +122,7 @@ This plan implements the approved `pipeline-hardening` requirements and Python d
   - Add focused dashboard tests for forbidden wording, fixed controls, visible ephemeral/fake-data limitations, hostile full-value HTML escaping, reset behavior hooks, and continued prediction display during mutation throttling.
   - _Requirements: 9.9, 9.11, 9.12, 9.13, 9.15, 9.16, 14.19, 15.14, 15.20, 18.4, 18.7, 18.8, 21.4, 22.6, 22.7_
 
-- [ ] 8. Harden synthesized AWS infrastructure before public documentation
+- [~] 8. Harden synthesized AWS infrastructure before public documentation
   - [~] 8.1 Enforce one shard and verify serving TTL infrastructure
     - Reject every `shard_count` other than one in `infra/pipeline_stack.py` before stream construction and retain exactly one provisioned shard; keep DynamoDB TTL on `expires_at`.
     - Extend `tests/test_infra.py` with valid/invalid shard synthesis, exact stream mode/count, and TTL attribute assertions.
@@ -144,7 +144,7 @@ This plan implements the approved `pipeline-hardening` requirements and Python d
     - Add synthetic negative fixtures and verify each real template contains at least one `AWS::IAM::Policy`.
     - _Requirements: 3.1, 3.2, 3.3, 3.4_
 
-- [ ] 9. Build the pure benchmark report engine before load-test orchestration
+- [~] 9. Build the pure benchmark report engine before load-test orchestration
   - [~] 9.1 Add allowlisted result schemas and deterministic report rendering
     - Create `scripts/benchmark_report.py` with exact `RunMetadata`, `StageResult`, `DLQCheckResult`, and `RunResult` validation and a renderer with fixed metadata, stage, optional DLQ, methodology, and embedded JSON sections.
     - Keep rendering independent of filesystem, environment, clock, SDK, and network; preserve finite digit representations, render absent/non-finite measurements as `n/a`, encode non-finite JSON values as null, and reject a result with neither stage nor DLQ data.
@@ -156,7 +156,7 @@ This plan implements the approved `pipeline-hardening` requirements and Python d
     - Extend `tests/test_benchmark_report.py` with finite/null round trips, insertion-order determinism, malformed/ambiguous blocks, CRLF handling, and arbitrary Unicode, pipe, backtick, heading, carriage-return, and line-feed notes that cannot alter headings, rows, or fences.
     - _Requirements: 5.2, 5.10, 5.11, 5.12_
 
-- [ ] 10. Integrate report generation into the load-test control flow
+- [~] 10. Integrate report generation into the load-test control flow
   - [~] 10.1 Validate CLI inputs before clients and preserve no-report output
     - Refactor `scripts/load_test.py` into testable parsing/orchestration helpers; add `--report`, `--environment-note`, and combined DLQ-plus-ramp operation.
     - Reject non-positive rates and sub-one-second durations before constructing or using a send-capable client; preserve existing per-stage and DLQ JSON console shapes when no report path is supplied.
@@ -169,7 +169,7 @@ This plan implements the approved `pipeline-hardening` requirements and Python d
     - Add mocked tests for exact metadata/key sets, no-API nulls, execution order, successful replacement, every injected failure boundary, cleanup, and non-zero propagation; tests must use temporary paths and never create repository-root `RESULTS.md`.
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7_
 
-- [ ] 11. Establish training consistency before replacing the bundled artifact
+- [~] 11. Establish training consistency before replacing the bundled artifact
   - [~] 11.1 Add the default-run consistency mechanism against temporary artifacts
     - Create `tests/test_training_consistency.py` helpers that run the exact default training configuration to a temporary path with a 60-second timeout, parse stdout metrics/artifact metadata, parse the stable README training sentence, and compare parameters with the required field-specific tolerances.
     - Prove the mechanism detects coefficient/intercept, mean/scale, sample-count, AUC, metadata, timeout, malformed JSON, and model-loader failures using temporary fixtures; exclude only content-derived model version from default-run parameter comparison.
@@ -185,7 +185,7 @@ This plan implements the approved `pipeline-hardening` requirements and Python d
   - Run the focused dependency, shared, Lambda, local-backend, API, deployment-structure, infrastructure, benchmark, load-test, and training-consistency tests without AWS/Render access or a Docker daemon.
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 13. Add benchmark and infrastructure correctness properties
+- [~] 13. Add benchmark and infrastructure correctness properties
   - [~] 13.1 Write Property 1: Canonical benchmark report round trip
     - Add one marked Hypothesis test in `tests/property/test_benchmark_report_properties.py` covering equality after extraction, mapping insertion-order determinism, complete metadata/stage fields, stage order, and finite digit preservation.
     - **Property 1: Canonical benchmark report round trip**
@@ -210,7 +210,7 @@ This plan implements the approved `pipeline-hardening` requirements and Python d
     - **Validates: Requirements 2.5**
     - _Requirements: 2.5, 10.2, 10.9_
 
-- [ ] 14. Add validation and aggregation correctness properties
+- [~] 14. Add validation and aggregation correctness properties
   - [~] 14.1 Write Property 5: Event validation is total, exact, and idempotent
     - Add an independent JSON-value oracle in `tests/property/test_validation_properties.py` and require every generated input either to produce exact normalized output or raise only `ValueError`.
     - **Property 5: Event validation is total, exact, and idempotent**
@@ -241,7 +241,7 @@ This plan implements the approved `pipeline-hardening` requirements and Python d
     - **Validates: Requirements 12.5, 12.6**
     - _Requirements: 10.2, 10.9, 12.5, 12.6_
 
-- [ ] 15. Add replay and poison-isolation correctness properties
+- [~] 15. Add replay and poison-isolation correctness properties
   - [~] 15.1 Write Property 10: Finite one-shard redelivery converges to distinct-event state
     - Add a bounded lowest-failure redelivery simulator in `tests/property/test_replay_properties.py` with batch sizes 1 through 100 and finite generated DynamoDB failure schedules.
     - **Property 10: Finite one-shard redelivery converges to distinct-event state**
@@ -284,7 +284,7 @@ This plan implements the approved `pipeline-hardening` requirements and Python d
     - **Validates: Requirements 14.18**
     - _Requirements: 10.2, 10.3, 10.5, 10.9, 14.18_
 
-- [ ] 16. Add window, sequence, model, API, and launcher correctness properties
+- [~] 16. Add window, sequence, model, API, and launcher correctness properties
   - [~] 16.1 Write Property 17: Fixed query boundaries select only the six active minute keys
     - Add a generated independent boundary oracle in `tests/property/test_feature_properties.py`, including future exclusion and explicit coverage of every second offset in a minute.
     - **Property 17: Fixed query boundaries select only the six active minute keys**
@@ -333,7 +333,7 @@ This plan implements the approved `pipeline-hardening` requirements and Python d
     - **Validates: Requirements 19.7**
     - _Requirements: 10.2, 10.9, 19.7_
 
-- [ ] 17. Add bounded local-state and strict-fake correctness properties
+- [~] 17. Add bounded local-state and strict-fake correctness properties
   - [~] 17.1 Write Property 25: Demo seeding and reset establish exactly one seed state
     - Add generated valid mutation traces and reset times in `tests/property/test_demo_properties.py`, asserting startup idempotence, complete clearing, generation increment, and exact reseeding.
     - **Property 25: Demo seeding and reset establish exactly one seed state**
@@ -375,7 +375,7 @@ This plan implements the approved `pipeline-hardening` requirements and Python d
   - Verify active CI Hypothesis settings, strict-fake self-tests, no network/service configuration, injected-clock use for time-dependent properties, and a complete property-only subprocess runtime below 60 seconds.
   - _Requirements: 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 10.9, 10.11, 10.12_
 
-- [ ] 19. Add documentation integrity checks and update public runbooks
+- [~] 19. Add documentation integrity checks and update public runbooks
   - [~] 19.1 Enforce canonical benchmark evidence and same-line measured claims
     - Create `tests/test_docs_consistency.py` to scan `README.md` and existing `notes/**/*.md`; when `RESULTS.md` exists, extract/re-render it after CRLF normalization and require each same-line-linked latency claim to equal a finite embedded millisecond measurement.
     - When `RESULTS.md` is absent, reject every numeric latency claim; add fixture tests with file, one-based line, and value diagnostics and keep the live scan fully offline.
@@ -392,7 +392,7 @@ This plan implements the approved `pipeline-hardening` requirements and Python d
     - Document the manual Render Blueprint/cold-start/route/reset/rate-limit acceptance flow and post-acceptance publication rule without adding a generated URL; state that only `scripts/load_test.py` may create `RESULTS.md` and do not create that file.
     - _Requirements: 6.3, 6.4, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 9.11, 9.12, 9.13, 9.14, 9.15, 9.16, 13.9, 13.10, 15.14, 15.15, 15.20, 16.6, 16.7, 18.8, 21.4, 22.1, 22.2, 22.3, 22.4, 22.5, 22.6, 22.7, 22.8, 22.9, 22.10, 23.3_
 
-- [ ] 20. Add quality configuration and CI gates after all code/tests exist
+- [~] 20. Add quality configuration and CI gates after all code/tests exist
   - [~] 20.1 Configure Ruff and first-party coverage, then satisfy both locally
     - Add Ruff and coverage configuration for `api`, `infra`, `lambda_fn`, `scripts`, `shared`, and tests with Python 3.11 syntax target and first-party line coverage reporting at an 80 percent minimum.
     - Resolve only actual lint findings and focused coverage gaps needed by the approved feature; add repository tests that verify source scope, threshold, commands, and the TestClient deprecation warning-as-error regression.
@@ -405,7 +405,7 @@ This plan implements the approved `pipeline-hardening` requirements and Python d
     - Add workflow structure tests for both interpreter legs, deterministic `CI=true`, isolated audit, no functional network use, one Docker build, and fail-closed required commands. The GitHub Actions build is the only automated image build required because the local Docker daemon is unavailable.
     - _Requirements: 10.6, 10.7, 10.8, 10.11, 23.3, 23.6, 23.7, 23.8, 23.9, 23.10, 23.11, 23.12, 23.13_
 
-- [ ] 21. Finalize test-count documentation and run complete offline validation
+- [~] 21. Finalize test-count documentation and run complete offline validation
   - [~] 21.1 Record the final collected test count only after every test file exists
     - Run `pytest --collect-only -q`, record its exact count in `README.md`, and list property-based tests among the test categories; add/enable the live assertion that the documented count matches collection.
     - Preserve the verified default-training sample counts/AUC and all no-`RESULTS.md`/no-Render-URL rules while editing the final README sentence.
