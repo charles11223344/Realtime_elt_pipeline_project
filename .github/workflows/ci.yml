@@ -84,6 +84,7 @@ jobs:
 
       - name: Install constrained audit environment
         run: |
+          python -m pip install -c constraints.txt --upgrade pip setuptools
           python -m pip install -c constraints.txt -r requirements-dev.txt
           python -m pip check
 

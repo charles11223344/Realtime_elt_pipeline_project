@@ -503,10 +503,11 @@ The repository adds one `constraints.txt`. It uses only package names and compat
 | --- | --- | --- |
 | `boto3` | `>=1.34,<2` | AWS runtime/tests |
 | `fastapi` | `>=0.115,<1` | API runtime |
-| `starlette` | `>=0.40,<1` | Transitive TestClient compatibility constraint |
+| `starlette` | `>=1.3.1,<2` | Transitive TestClient compatibility and security floor |
 | `uvicorn` | `>=0.29,<1` | Container runtime |
-| `pytest` | `>=8,<9` | Tests |
+| `pytest` | `>=9.0.3,<10` | Tests |
 | `httpx` | `>=0.27,<1` | TestClient transport |
+| `httpx2` | `>=2.17,<3` | Preferred TestClient transport for Starlette 1.x |
 | `hypothesis` | `>=6.100,<7` | Property tests |
 | `numpy` | `>=1.26,<3` | Training |
 | `scikit-learn` | `>=1.4,<2` | Training |
@@ -519,7 +520,7 @@ The repository adds one `constraints.txt`. It uses only package names and compat
 
 Runtime direct ranges are identical in `requirements.txt` and `pyproject.toml`; dev direct ranges are identical in `requirements-dev.txt` and the `dev` extra after normalized package-name/extras comparison. `starlette` is a constraint, not an independently installed direct dependency. README, Docker, and CI all install with `python -m pip install -c constraints.txt -r ...`, followed by `python -m pip check`. The Python 3.11 and 3.12 jobs prove the common range resolves on both platforms. (Requirements 23.1–23.4)
 
-The Starlette floor is above the TestClient `app=` deprecation fix. Pytest turns that specific TestClient deprecation into an error, and an API test records warnings while constructing/using `TestClient` to prevent regression. (Requirement 23.5)
+The Starlette floor is above the TestClient `app=` deprecation fix and every Starlette advisory published through 1.3.1. Starlette 1.x warns when `TestClient` falls back to `httpx`, so the dev dependencies include `httpx2`. Pytest turns that specific TestClient deprecation into an error, and an API test records warnings while constructing/using `TestClient` to prevent regression. The audit job upgrades the runner's `pip` and `setuptools` before auditing, because the runner image ships older releases with published advisories. (Requirement 23.5)
 
 CI uses these fail-fast jobs:
 
