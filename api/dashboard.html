@@ -66,7 +66,10 @@
   pre { margin: 8px 0 0; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px; overflow: auto; font-size: 12px; color: var(--muted); max-height: 280px; }
   .dlq-item { background: var(--bg); border: 1px solid rgba(245,158,11,.35); border-radius: 6px; padding: 8px 10px; margin-top: 8px; font-size: 12px; }
   .dlq-reason { color: var(--warn); font-weight: 600; }
-  .dlq-raw { color: var(--muted); font-family: ui-monospace, monospace; word-break: break-all; margin-top: 4px; }
+  .dlq-preview { color: var(--muted); font-family: ui-monospace, monospace; overflow-wrap: anywhere; margin-top: 4px; white-space: pre-wrap; }
+  .dlq-meta { color: var(--muted); font-family: ui-monospace, monospace; overflow-wrap: anywhere; margin-top: 4px; }
+  .notice { background: var(--panel); border: 1px solid rgba(245,158,11,.45); border-radius: 8px; padding: 12px 14px; color: var(--muted); }
+  .notice strong { color: var(--text); }
   .hidden { display: none; }
 </style>
 </head>
@@ -74,11 +77,15 @@
 <main>
   <header>
     <div>
-      <h1>Realtime Feature Pipeline</h1>
-      <p>Polls <code>/predict/{user_id}</code> every second. Kinesis &rarr; Lambda &rarr; DynamoDB &rarr; FastAPI.</p>
+      <h1>Real-Time Feature Engineering &amp; Online Inference Pipeline</h1>
+      <p>FastAPI reads a lightweight DynamoDB-backed online feature store or its bounded Local Mode equivalent.</p>
     </div>
     <span class="badge" id="modeBadge"><span class="dot"></span><span id="modeText">connecting...</span></span>
   </header>
+
+  <section class="notice" aria-label="Demo limitations">
+    <strong>Fixed serving contract:</strong> this page shows an uncalibrated first-purchase conversion score from a minute-bucketed approximate 5-minute window with a 59-second maximum oldest-minute overcount. The score represents relative propensity over the next ten minutes on synthetic data. Render Free sleep, cold starts, redeploys, or process restarts reset this ephemeral fake-data demo. The AWS-mode API is hosted separately. <span id="demoMeta"></span>
+  </section>
 
   <section class="flow" aria-label="Pipeline stages">
     <div class="stage" id="st-kinesis">
@@ -112,13 +119,7 @@
     <div class="row">
       <label for="uid" class="label">User ID</label>
       <input id="uid" value="demo-user-1" autocomplete="off">
-      <label for="lookback" class="label">Window</label>
-      <select id="lookback">
-        <option value="1">1 min</option>
-        <option value="5" selected>5 min</option>
-        <option value="15">15 min</option>
-        <option value="30">30 min</option>
-      </select>
+      <span class="badge">Fixed window: 5 minutes</span>
       <button class="blue" id="evView">+1 View</button>
       <button class="blue" id="evClick">+1 Click</button>
       <button class="ok" id="evPurchase">+1 Purchase</button>
@@ -131,16 +132,16 @@
 
   <section class="hero-grid" aria-label="Prediction summary">
     <div class="card">
-      <div class="label">Purchase probability</div>
+      <div class="label">First-purchase conversion score</div>
       <div class="value big" id="prob">-</div>
       <div class="bar-track"><div class="bar-fill" id="probBar"></div></div>
       <div style="margin-top:8px; color:var(--muted); font-size:12px;">
-        purchase_count_5m is reported for visibility and excluded from model inputs.
+        Relative synthetic-data score only. purchase_count_5m is shown for inspection and excluded from model inputs.
       </div>
     </div>
     <div class="card spark-wrap">
       <div class="row" style="justify-content:space-between;">
-        <div class="label">Probability history (last 30 polls)</div>
+        <div class="label">Conversion score history (last 30 polls)</div>
         <div class="label">0% - 100%</div>
       </div>
       <svg class="spark" id="spark" viewBox="0 0 360 96" preserveAspectRatio="none">
@@ -176,12 +177,7 @@
   const history = [];
   const $ = (id) => document.getElementById(id);
   const uid = () => encodeURIComponent($("uid").value.trim() || "demo-user-1");
-  const lookback = () => $("lookback").value || "5";
   const fmt = (v, unit = "") => (v === null || v === undefined ? "-" : `${v}${unit}`);
-
-  function escapeHtml(str) {
-    return String(str ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  }
 
   function renderSparkline() {
     if (history.length < 2) return;
@@ -229,28 +225,43 @@
       $("st-lambda-val").textContent = `batches: ${s.pipeline.lambda_invocations} | dedup: ${s.pipeline.replays_deduplicated}`;
       $("st-ddb-val").textContent = `writes: ${s.dynamodb.writes} | buckets: ${s.dynamodb.active_buckets}`;
       $("st-dlq-val").textContent = `messages: ${s.dlq.total_messages}`;
+      $("demoMeta").textContent = `Generation ${s.state_generation}; seeded at epoch ${s.state_seeded_at_epoch ?? "not yet"}.`;
 
       const list = $("dlqList");
+      list.replaceChildren();
       if (s.dlq.recent_messages.length === 0) {
         list.textContent = "No DLQ messages recorded.";
       } else {
-        list.innerHTML = s.dlq.recent_messages.map((m) => `
-          <div class="dlq-item">
-            <div class="dlq-reason">[seq #${escapeHtml(m.sequence_number)}] ${escapeHtml(m.reason)}</div>
-            <div class="dlq-raw">${escapeHtml(m.raw_payload)}</div>
-          </div>
-        `).join("");
+        for (const message of s.dlq.recent_messages) {
+          const item = document.createElement("div");
+          item.className = "dlq-item";
+
+          const reason = document.createElement("div");
+          reason.className = "dlq-reason";
+          reason.textContent = `[seq #${message.sequence_number ?? ""}] ${message.reason ?? ""}`;
+
+          const preview = document.createElement("div");
+          preview.className = "dlq-preview";
+          preview.textContent = message.payload_preview ?? "";
+
+          const metadata = document.createElement("div");
+          metadata.className = "dlq-meta";
+          metadata.textContent = `digest: ${message.payload_digest ?? ""} | truncated: ${Boolean(message.payload_truncated)}`;
+
+          item.append(reason, preview, metadata);
+          list.append(item);
+        }
       }
     } catch (_) {}
   }
 
   async function poll() {
     try {
-      const res = await fetch(`/predict/${uid()}?lookback_minutes=${lookback()}`);
+      const res = await fetch(`/predict/${uid()}?lookback_minutes=5`);
       const data = await res.json();
       if (!res.ok) throw new Error(JSON.stringify(data.detail ?? data));
       const f = data.features;
-      const pct = data.purchase_probability * 100;
+      const pct = data.conversion_score * 100;
       $("prob").textContent = pct.toFixed(2) + "%";
       $("probBar").style.width = `${Math.min(100, Math.max(0, pct)).toFixed(1)}%`;
       $("lat").textContent = fmt(data.inference_latency_ms.toFixed(2), " ms");
@@ -261,7 +272,7 @@
       $("recency").textContent = f.recency_sec === null ? "-" : `${Math.round(f.recency_sec)} s`;
       $("raw").textContent = JSON.stringify(data, null, 2);
 
-      history.push(data.purchase_probability);
+      history.push(data.conversion_score);
       if (history.length > 30) history.shift();
       renderSparkline();
       await pollStats();

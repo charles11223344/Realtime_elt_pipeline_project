@@ -7,6 +7,7 @@ from collections import deque
 from collections.abc import Callable, Mapping
 import copy
 from decimal import Decimal
+from fractions import Fraction
 import json
 import math
 import os
@@ -381,17 +382,17 @@ class LocalMutationRateLimiter:
         )
         self._clock = clock
         self._lock = lock
-        self._refill_per_second = self.capacity / self.window_seconds
-        self._tokens = float(self.capacity)
-        self._last_refill_time = (
-            _clock_time(clock) if initial_time is None else float(initial_time)
-        )
+        self._refill_per_second = Fraction(self.capacity, self.window_seconds)
+        self._tokens = Fraction(self.capacity)
+        startup_time = _clock_time(clock) if initial_time is None else float(initial_time)
+        self._last_refill_time = Fraction(str(startup_time))
 
-    def _refilled_tokens(self, now: float) -> tuple[float, float]:
-        effective_now = max(now, self._last_refill_time)
+    def _refilled_tokens(self, now: float) -> tuple[Fraction, Fraction]:
+        exact_now = Fraction(str(now))
+        effective_now = max(exact_now, self._last_refill_time)
         elapsed = effective_now - self._last_refill_time
         tokens = min(
-            float(self.capacity),
+            Fraction(self.capacity),
             self._tokens + elapsed * self._refill_per_second,
         )
         return tokens, effective_now
@@ -401,11 +402,11 @@ class LocalMutationRateLimiter:
 
         with self._lock:
             tokens, effective_now = self._refilled_tokens(_clock_time(self._clock))
-            if tokens >= 1.0:
-                self._tokens = tokens - 1.0
+            if tokens >= 1:
+                self._tokens = tokens - 1
                 self._last_refill_time = effective_now
                 return None
-            seconds = (1.0 - tokens) / self._refill_per_second
+            seconds = (1 - tokens) / self._refill_per_second
             return max(1, math.ceil(seconds))
 
     def reset_empty(self, now: float | None = None) -> None:
@@ -413,16 +414,16 @@ class LocalMutationRateLimiter:
             reset_time = _clock_time(self._clock) if now is None else float(now)
             if not math.isfinite(reset_time):
                 raise ValueError("process clock must return a finite number")
-            self._tokens = 0.0
-            self._last_refill_time = reset_time
+            self._tokens = Fraction(0)
+            self._last_refill_time = Fraction(str(reset_time))
 
     def snapshot(self) -> dict[str, int | float]:
         with self._lock:
             return {
                 "capacity": self.capacity,
                 "window_seconds": self.window_seconds,
-                "tokens": self._tokens,
-                "last_refill_time": self._last_refill_time,
+                "tokens": float(self._tokens),
+                "last_refill_time": float(self._last_refill_time),
             }
 
 

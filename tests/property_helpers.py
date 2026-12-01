@@ -14,6 +14,7 @@ import re
 import threading
 from collections import Counter, deque
 from collections.abc import Iterable, Mapping
+from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any
 
@@ -181,6 +182,42 @@ def _freeze(value: Any) -> Any:
     return value
 
 
+@dataclass(frozen=True)
+class _SerializedDynamoKeyValue:
+    """Stable snapshot form for a key value unsafe as a Python dict key."""
+
+    token: Any
+
+
+def _dynamo_storage_token(attribute_value: Mapping[str, Any]) -> Any:
+    """Return a hash-safe identity derived from a serialized DynamoDB value."""
+
+    if set(attribute_value) == {"N"}:
+        encoded = attribute_value["N"]
+        number = Decimal(encoded)
+        if number.is_finite():
+            # Preserve DynamoDB numeric identity: 1, 1.0, and Decimal("1")
+            # address the same item even though their serialized text differs.
+            return ("N", number)
+        # TypeSerializer accepts some signed/payload non-finite Decimal forms.
+        # Their Python hash/equality behavior is unsuitable for dictionary keys.
+        return ("N", encoded)
+    return _freeze(attribute_value)
+
+
+def _snapshot_key_value(value: Any, token: Any) -> Any:
+    """Keep ordinary key values readable and canonicalize unsafe edge cases."""
+
+    copied = defensive_snapshot(value)
+    if isinstance(copied, Decimal) and not copied.is_finite():
+        return _SerializedDynamoKeyValue(token)
+    try:
+        hash(copied)
+    except TypeError:
+        return _SerializedDynamoKeyValue(token)
+    return copied
+
+
 def _condition_parts(expression: Any) -> dict[str, Any]:
     """Extract equality/range key conditions from boto3 condition objects."""
 
@@ -227,22 +264,34 @@ class StrictDynamoTable:
         self.failures = failures or FailureSchedule()
         self._serializer = TypeSerializer()
         self._items: dict[tuple[tuple[str, Any], ...], dict[str, Any]] = {}
+        self._key_values: dict[
+            tuple[tuple[str, Any], ...], tuple[Any, ...]
+        ] = {}
         self._lock = threading.RLock()
 
-    def _validate_mapping(self, values: Mapping[str, Any], name: str) -> None:
+    def _serialize_mapping(
+        self,
+        values: Mapping[str, Any],
+        name: str,
+    ) -> dict[str, Any]:
         if not isinstance(values, Mapping):
             raise TypeError(f"{name} must be a mapping")
-        for value in values.values():
-            # This is deliberately the SDK serializer, including its Decimal
-            # precision and non-finite numeric rejection behavior.
-            self._serializer.serialize(value)
+        # This is deliberately the SDK serializer, including its Decimal
+        # precision and non-finite numeric acceptance behavior.
+        return {
+            field: self._serializer.serialize(value)
+            for field, value in values.items()
+        }
 
     def _storage_key(self, key: Mapping[str, Any]) -> tuple[tuple[str, Any], ...]:
-        self._validate_mapping(key, "Key")
+        serialized = self._serialize_mapping(key, "Key")
         if any(field not in key for field in self.key_fields):
             missing = [field for field in self.key_fields if field not in key]
             raise ValueError(f"Key is missing fields: {', '.join(missing)}")
-        return tuple((field, _freeze(key[field])) for field in self.key_fields)
+        return tuple(
+            (field, _dynamo_storage_token(serialized[field]))
+            for field in self.key_fields
+        )
 
     def seed_item(
         self,
@@ -252,11 +301,15 @@ class StrictDynamoTable:
     ) -> None:
         """Insert validated setup state without retaining caller references."""
 
-        self._validate_mapping(item, "item")
+        self._serialize_mapping(item, "item")
         effective_key = key or {field: item[field] for field in self.key_fields}
         storage_key = self._storage_key(effective_key)
+        key_values = defensive_snapshot(
+            tuple(effective_key[field] for field in self.key_fields)
+        )
         with self._lock:
             self._items[storage_key] = defensive_snapshot(dict(item))
+            self._key_values[storage_key] = key_values
 
     def get_item(self, Key: Mapping[str, Any], **_kwargs: Any) -> dict[str, Any]:
         storage_key = self._storage_key(Key)
@@ -310,7 +363,13 @@ class StrictDynamoTable:
         # Validate every key and expression value before consuming a scheduled
         # call or constructing mutable replacement state.
         storage_key = self._storage_key(Key)
-        self._validate_mapping(ExpressionAttributeValues, "ExpressionAttributeValues")
+        self._serialize_mapping(
+            ExpressionAttributeValues,
+            "ExpressionAttributeValues",
+        )
+        key_values = defensive_snapshot(
+            tuple(Key[field] for field in self.key_fields)
+        )
         names = dict(ExpressionAttributeNames or {})
         self.failures.raise_if_scheduled("update_item")
 
@@ -336,6 +395,7 @@ class StrictDynamoTable:
                 replacement[field] = replacement.get(field, 0) + value
 
             self._items[storage_key] = replacement
+            self._key_values[storage_key] = key_values
             response: dict[str, Any] = {}
             if ReturnValues and ReturnValues != "NONE":
                 response["Attributes"] = defensive_snapshot(replacement)
@@ -372,10 +432,30 @@ class StrictDynamoTable:
 
     def snapshot(self) -> dict[tuple[Any, ...], dict[str, Any]]:
         with self._lock:
-            return {
-                tuple(value for _field, value in storage_key): defensive_snapshot(item)
-                for storage_key, item in self._items.items()
-            }
+            result: dict[tuple[Any, ...], dict[str, Any]] = {}
+            for storage_key, item in self._items.items():
+                raw_values = self._key_values[storage_key]
+                display_values = tuple(
+                    _snapshot_key_value(raw_value, token)
+                    for raw_value, (_field, token) in zip(
+                        raw_values,
+                        storage_key,
+                        strict=True,
+                    )
+                )
+                snapshot_item = defensive_snapshot(item)
+                for field, display_value in zip(
+                    self.key_fields,
+                    display_values,
+                    strict=True,
+                ):
+                    if (
+                        field in snapshot_item
+                        and isinstance(display_value, _SerializedDynamoKeyValue)
+                    ):
+                        snapshot_item[field] = display_value
+                result[display_values] = snapshot_item
+            return result
 
     @property
     def items(self) -> dict[tuple[Any, ...], dict[str, Any]]:

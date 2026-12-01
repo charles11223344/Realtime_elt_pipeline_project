@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: realtime-feature-pipeline-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health/ready
+    envVars:
+      - key: LOCAL_MODE
+        value: "true"
+      - key: LOCAL_SEED_DEMO
+        value: "true"
+      - key: PUBLIC_DEMO
+        value: "true"
+      - key: DEMO_SEED
+        value: "7"

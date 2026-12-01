@@ -226,6 +226,8 @@ def _looks_like_processing_time_milliseconds(timestamp: int, processing_time: in
     if timestamp <= 0 or processing_time <= 0:
         return False
     timestamp_as_seconds = timestamp // 1_000
+    if timestamp_as_seconds <= 0:
+        return False
     return abs(timestamp_as_seconds - processing_time) <= ALLOWED_FUTURE_SKEW_SECONDS
 
 

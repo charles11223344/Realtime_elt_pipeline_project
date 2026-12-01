@@ -9,6 +9,7 @@ from decimal import Decimal
 
 import boto3
 import pytest
+from boto3.dynamodb.types import TypeSerializer
 from botocore.exceptions import ClientError
 
 from tests.property_helpers import (
@@ -132,6 +133,44 @@ def test_dynamo_uses_sdk_decimal_acceptance_for_expression_values() -> None:
     item = table.get_item(Key={"user_id": "u1", "window_min": Decimal(10)})["Item"]
     assert item["ratio"] == Decimal("0.125")
     assert item["total_events"] == Decimal(2)
+
+
+@pytest.mark.parametrize(
+    "numeric_key",
+    (
+        Decimal("sNaN"),
+        Decimal("-sNaN42"),
+        Decimal("-NaN7"),
+        Decimal("-Infinity"),
+    ),
+    ids=("signaling-nan", "signed-payload-snan", "signed-nan", "negative-infinity"),
+)
+def test_dynamo_accepts_every_sdk_serializable_nonfinite_key(
+    numeric_key: Decimal,
+) -> None:
+    serializer = TypeSerializer()
+    assert serializer.serialize(numeric_key)["N"] == str(numeric_key)
+
+    table = StrictDynamoTable(key_fields=("numeric_key",))
+    table.update_item(
+        Key={"numeric_key": numeric_key},
+        UpdateExpression="SET marker = :marker",
+        ExpressionAttributeValues={":marker": "stored"},
+    )
+
+    item = table.get_item(Key={"numeric_key": numeric_key})["Item"]
+    assert str(item["numeric_key"]) == str(numeric_key)
+    assert item["marker"] == "stored"
+
+    before = table.snapshot()
+    assert before == table.snapshot()
+    with pytest.raises(TypeError, match="Float types are not supported"):
+        table.update_item(
+            Key={"numeric_key": numeric_key},
+            UpdateExpression="SET marker = :marker",
+            ExpressionAttributeValues={":marker": 0.5},
+        )
+    assert table.snapshot() == before
 
 
 def test_sqs_rejects_disallowed_or_oversized_bodies_before_capture() -> None:

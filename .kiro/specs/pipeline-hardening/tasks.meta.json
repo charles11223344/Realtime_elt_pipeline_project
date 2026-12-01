@@ -1,5 +1,126 @@
 {
-  "pbtResults": {},
+  "pbtResults": {
+    "13.1 Write Property 1: Canonical benchmark report round trip": {
+      "status": "passed",
+      "lastRunTimestamp": 1796050552551
+    },
+    "13.2 Write Property 2: Non-finite report measurements are unavailable": {
+      "status": "passed",
+      "lastRunTimestamp": 1796050554172
+    },
+    "13.3 Write Property 3: Environment notes cannot alter report structure": {
+      "status": "passed",
+      "lastRunTimestamp": 1796050555538
+    },
+    "13.4 Write Property 4: Alarm-email validation matches the declared predicates": {
+      "status": "passed",
+      "lastRunTimestamp": 1796050556975
+    },
+    "14.1 Write Property 5: Event validation is total, exact, and idempotent": {
+      "status": "passed",
+      "lastRunTimestamp": 1796050792831
+    },
+    "14.2 Write Property 6: API and ingestion share the user-ID domain": {
+      "status": "passed",
+      "lastRunTimestamp": 1796087281386
+    },
+    "14.3 Write Property 7: Invalid training lines do not stop later lines": {
+      "status": "passed",
+      "lastRunTimestamp": 1796050796980
+    },
+    "14.4 Write Property 8: Bucket aggregation matches an independent ordered oracle": {
+      "status": "passed",
+      "lastRunTimestamp": 1796050798448
+    },
+    "14.5 Write Property 9: Bucket aggregation preserves order-independent fields": {
+      "status": "passed",
+      "lastRunTimestamp": 1796050799903
+    },
+    "15.1 Write Property 10: Finite one-shard redelivery converges to distinct-event state": {
+      "status": "passed",
+      "lastRunTimestamp": 1796056888773
+    },
+    "15.2 Write Property 11: Immediate successful duplicate delivery is a no-op": {
+      "status": "passed",
+      "lastRunTimestamp": 1796056893310
+    },
+    "15.3 Write Property 12: Bucket failures select exact ordered identifiers": {
+      "status": "passed",
+      "lastRunTimestamp": 1796056894867
+    },
+    "15.4 Write Property 13: Stream ingress enforces the processing-time boundary": {
+      "status": "passed",
+      "lastRunTimestamp": 1796082947116
+    },
+    "15.5 Write Property 14: Mixed poison batches isolate malformed records": {
+      "status": "passed",
+      "lastRunTimestamp": 1796056898148
+    },
+    "15.6 Write Property 15: DLQ envelopes preserve bounded diagnostics without raw payloads": {
+      "status": "passed",
+      "lastRunTimestamp": 1796056899743
+    },
+    "15.7 Write Property 16: Poison redelivery retains diagnostic identity": {
+      "status": "passed",
+      "lastRunTimestamp": 1796056903679
+    },
+    "16.7 Write Property 23: Unsupported lookbacks never query state": {
+      "status": "passed",
+      "lastRunTimestamp": 1796087282977
+    },
+    "16.1 Write Property 17: Fixed query boundaries select only the six active minute keys": {
+      "status": "passed",
+      "lastRunTimestamp": 1796087644946
+    },
+    "16.2 Write Property 18: Fixed-window features match the active-minute oracle": {
+      "status": "passed",
+      "lastRunTimestamp": 1796087646902
+    },
+    "16.3 Write Property 19: Event-time writes and visibility follow minute boundaries": {
+      "status": "passed",
+      "lastRunTimestamp": 1796087648753
+    },
+    "16.4 Write Property 20: Full-width sequence padding preserves numeric order": {
+      "status": "passed",
+      "lastRunTimestamp": 1796087652508
+    },
+    "16.5 Write Property 21: Model scoring is bounded or rejects invalid numerics": {
+      "status": "passed",
+      "lastRunTimestamp": 1796087654495
+    },
+    "16.6 Write Property 22: Accepted model artifacts round trip with metadata": {
+      "status": "passed",
+      "lastRunTimestamp": 1796087656236
+    },
+    "16.8 Write Property 24: Container port parsing is portable and single-worker": {
+      "status": "passed",
+      "lastRunTimestamp": 1796087658027
+    },
+    "17.1 Write Property 25: Demo seeding and reset establish exactly one seed state": {
+      "status": "passed",
+      "lastRunTimestamp": 1796057543352
+    },
+    "17.2 Write Property 26: Local collections remain bounded with deterministic eviction": {
+      "status": "passed",
+      "lastRunTimestamp": 1796057545241
+    },
+    "17.3 Write Property 27: The shared token bucket blocks before mutation": {
+      "status": "passed",
+      "lastRunTimestamp": 1796087284836
+    },
+    "17.4 Write Property 28: Invalid demo bounds fail without state mutation": {
+      "status": "passed",
+      "lastRunTimestamp": 1796087286479
+    },
+    "17.5 Write Property 29: The strict DynamoDB fake matches SDK numeric acceptance": {
+      "status": "passed",
+      "lastRunTimestamp": 1796082932736
+    },
+    "17.6 Write Property 30: The strict SQS fake enforces the declared message boundary": {
+      "status": "passed",
+      "lastRunTimestamp": 1796057553632
+    }
+  },
   "executionHistory": {
     "1.1 Add portable dependency constraints and synchronize declarations": [
       {
@@ -200,6 +321,11 @@
         "executionId": "c35138d2-2299-4512-a623-3bccb6ecd6e5",
         "chatSessionId": "sess_0532c3bb-7577-4cf8-950e-4e5faeef316e",
         "timestamp": 1796002940878
+      },
+      {
+        "executionId": "53e74880-a2e8-42f4-93f5-416dd149e5d4",
+        "chatSessionId": "sess_4c74464e-51b9-467e-b550-9d20d269783f",
+        "timestamp": 1796075521800
       }
     ],
     "5.2 Add root redirect, separate liveness/readiness, and compatibility health": [
@@ -207,6 +333,11 @@
         "executionId": "c35138d2-2299-4512-a623-3bccb6ecd6e5",
         "chatSessionId": "sess_0532c3bb-7577-4cf8-950e-4e5faeef316e",
         "timestamp": 1796002940952
+      },
+      {
+        "executionId": "53e74880-a2e8-42f4-93f5-416dd149e5d4",
+        "chatSessionId": "sess_4c74464e-51b9-467e-b550-9d20d269783f",
+        "timestamp": 1796075521995
       }
     ],
     "5.3 Wire bounded local demo mutations, reset, and read availability": [
@@ -214,6 +345,11 @@
         "executionId": "c35138d2-2299-4512-a623-3bccb6ecd6e5",
         "chatSessionId": "sess_0532c3bb-7577-4cf8-950e-4e5faeef316e",
         "timestamp": 1796002941031
+      },
+      {
+        "executionId": "53e74880-a2e8-42f4-93f5-416dd149e5d4",
+        "chatSessionId": "sess_4c74464e-51b9-467e-b550-9d20d269783f",
+        "timestamp": 1796075522256
       }
     ],
     "6.1 Add the validated one-worker launcher and constrained non-root container": [
@@ -270,6 +406,11 @@
         "executionId": "c35138d2-2299-4512-a623-3bccb6ecd6e5",
         "chatSessionId": "sess_0532c3bb-7577-4cf8-950e-4e5faeef316e",
         "timestamp": 1796002941784
+      },
+      {
+        "executionId": "01717b39-e977-417a-b875-98dabc427925",
+        "chatSessionId": "sess_85cd8cbb-dcd9-458c-b675-b5051eac722f",
+        "timestamp": 1796049627533
       }
     ],
     "9.2 Add strict extraction and structure-safe environment notes": [
@@ -277,6 +418,11 @@
         "executionId": "c35138d2-2299-4512-a623-3bccb6ecd6e5",
         "chatSessionId": "sess_0532c3bb-7577-4cf8-950e-4e5faeef316e",
         "timestamp": 1796002941882
+      },
+      {
+        "executionId": "01717b39-e977-417a-b875-98dabc427925",
+        "chatSessionId": "sess_85cd8cbb-dcd9-458c-b675-b5051eac722f",
+        "timestamp": 1796049627879
       }
     ],
     "10.1 Validate CLI inputs before clients and preserve no-report output": [
@@ -284,6 +430,11 @@
         "executionId": "c35138d2-2299-4512-a623-3bccb6ecd6e5",
         "chatSessionId": "sess_0532c3bb-7577-4cf8-950e-4e5faeef316e",
         "timestamp": 1796002941965
+      },
+      {
+        "executionId": "cf312062-1b69-40f2-bb44-296a8e8a2d91",
+        "chatSessionId": "sess_5499fbc9-2e95-47f2-a0cc-5d20eaa46905",
+        "timestamp": 1796050036164
       }
     ],
     "10.2 Collect complete metadata and replace reports only after total success": [
@@ -291,6 +442,11 @@
         "executionId": "c35138d2-2299-4512-a623-3bccb6ecd6e5",
         "chatSessionId": "sess_0532c3bb-7577-4cf8-950e-4e5faeef316e",
         "timestamp": 1796002942064
+      },
+      {
+        "executionId": "cf312062-1b69-40f2-bb44-296a8e8a2d91",
+        "chatSessionId": "sess_5499fbc9-2e95-47f2-a0cc-5d20eaa46905",
+        "timestamp": 1796050036368
       }
     ],
     "11.1 Add the default-run consistency mechanism against temporary artifacts": [
@@ -298,6 +454,11 @@
         "executionId": "c35138d2-2299-4512-a623-3bccb6ecd6e5",
         "chatSessionId": "sess_0532c3bb-7577-4cf8-950e-4e5faeef316e",
         "timestamp": 1796002942154
+      },
+      {
+        "executionId": "6125814c-bcc4-4721-aa4a-806b459a86d2",
+        "chatSessionId": "sess_ccfce26c-d68f-4925-815f-0674da615b54",
+        "timestamp": 1796050356873
       }
     ],
     "11.2 Regenerate the bundled artifact from the verified default command": [
@@ -305,6 +466,11 @@
         "executionId": "c35138d2-2299-4512-a623-3bccb6ecd6e5",
         "chatSessionId": "sess_0532c3bb-7577-4cf8-950e-4e5faeef316e",
         "timestamp": 1796002942293
+      },
+      {
+        "executionId": "6125814c-bcc4-4721-aa4a-806b459a86d2",
+        "chatSessionId": "sess_ccfce26c-d68f-4925-815f-0674da615b54",
+        "timestamp": 1796050358615
       }
     ],
     "12. Checkpoint - Ensure focused implementation tests pass": [
@@ -312,6 +478,16 @@
         "executionId": "c35138d2-2299-4512-a623-3bccb6ecd6e5",
         "chatSessionId": "sess_0532c3bb-7577-4cf8-950e-4e5faeef316e",
         "timestamp": 1796002942376
+      },
+      {
+        "executionId": "8aa6d432-cf45-4944-9f6e-2a62a56f26a5",
+        "chatSessionId": "sess_5499fbc9-2e95-47f2-a0cc-5d20eaa46905",
+        "timestamp": 1796075873287
+      },
+      {
+        "executionId": "8aa6d432-cf45-4944-9f6e-2a62a56f26a5",
+        "chatSessionId": "sess_5499fbc9-2e95-47f2-a0cc-5d20eaa46905",
+        "timestamp": 1796076675604
       }
     ],
     "13.1 Write Property 1: Canonical benchmark report round trip": [
@@ -403,6 +579,16 @@
         "executionId": "c35138d2-2299-4512-a623-3bccb6ecd6e5",
         "chatSessionId": "sess_0532c3bb-7577-4cf8-950e-4e5faeef316e",
         "timestamp": 1796002943572
+      },
+      {
+        "executionId": "1717499f-65d5-4cf4-ba4c-15d8cd3cb23d",
+        "chatSessionId": "sess_5499fbc9-2e95-47f2-a0cc-5d20eaa46905",
+        "timestamp": 1796080942574
+      },
+      {
+        "executionId": "1717499f-65d5-4cf4-ba4c-15d8cd3cb23d",
+        "chatSessionId": "sess_5499fbc9-2e95-47f2-a0cc-5d20eaa46905",
+        "timestamp": 1796083109624
       }
     ],
     "15.5 Write Property 14: Mixed poison batches isolate malformed records": [
@@ -501,6 +687,16 @@
         "executionId": "c35138d2-2299-4512-a623-3bccb6ecd6e5",
         "chatSessionId": "sess_0532c3bb-7577-4cf8-950e-4e5faeef316e",
         "timestamp": 1796002945215
+      },
+      {
+        "executionId": "1717499f-65d5-4cf4-ba4c-15d8cd3cb23d",
+        "chatSessionId": "sess_5499fbc9-2e95-47f2-a0cc-5d20eaa46905",
+        "timestamp": 1796080942961
+      },
+      {
+        "executionId": "1717499f-65d5-4cf4-ba4c-15d8cd3cb23d",
+        "chatSessionId": "sess_5499fbc9-2e95-47f2-a0cc-5d20eaa46905",
+        "timestamp": 1796083110070
       }
     ],
     "17.4 Write Property 28: Invalid demo bounds fail without state mutation": [
@@ -515,6 +711,16 @@
         "executionId": "c35138d2-2299-4512-a623-3bccb6ecd6e5",
         "chatSessionId": "sess_0532c3bb-7577-4cf8-950e-4e5faeef316e",
         "timestamp": 1796002945414
+      },
+      {
+        "executionId": "1717499f-65d5-4cf4-ba4c-15d8cd3cb23d",
+        "chatSessionId": "sess_5499fbc9-2e95-47f2-a0cc-5d20eaa46905",
+        "timestamp": 1796080943263
+      },
+      {
+        "executionId": "1717499f-65d5-4cf4-ba4c-15d8cd3cb23d",
+        "chatSessionId": "sess_5499fbc9-2e95-47f2-a0cc-5d20eaa46905",
+        "timestamp": 1796083110431
       }
     ],
     "17.6 Write Property 30: The strict SQS fake enforces the declared message boundary": [
@@ -543,6 +749,16 @@
         "executionId": "c35138d2-2299-4512-a623-3bccb6ecd6e5",
         "chatSessionId": "sess_0532c3bb-7577-4cf8-950e-4e5faeef316e",
         "timestamp": 1796002945970
+      },
+      {
+        "executionId": "1717499f-65d5-4cf4-ba4c-15d8cd3cb23d",
+        "chatSessionId": "sess_5499fbc9-2e95-47f2-a0cc-5d20eaa46905",
+        "timestamp": 1796080943558
+      },
+      {
+        "executionId": "1717499f-65d5-4cf4-ba4c-15d8cd3cb23d",
+        "chatSessionId": "sess_5499fbc9-2e95-47f2-a0cc-5d20eaa46905",
+        "timestamp": 1796083110831
       }
     ],
     "19.3 Rewrite README and existing notes to match verified behavior and manual boundaries": [
@@ -571,6 +787,16 @@
         "executionId": "c35138d2-2299-4512-a623-3bccb6ecd6e5",
         "chatSessionId": "sess_0532c3bb-7577-4cf8-950e-4e5faeef316e",
         "timestamp": 1796002946403
+      },
+      {
+        "executionId": "1717499f-65d5-4cf4-ba4c-15d8cd3cb23d",
+        "chatSessionId": "sess_5499fbc9-2e95-47f2-a0cc-5d20eaa46905",
+        "timestamp": 1796083114542
+      },
+      {
+        "executionId": "1717499f-65d5-4cf4-ba4c-15d8cd3cb23d",
+        "chatSessionId": "sess_5499fbc9-2e95-47f2-a0cc-5d20eaa46905",
+        "timestamp": 1796083513549
       }
     ],
     "21.2 Run the complete offline acceptance suite and quality commands": [
@@ -578,6 +804,36 @@
         "executionId": "c35138d2-2299-4512-a623-3bccb6ecd6e5",
         "chatSessionId": "sess_0532c3bb-7577-4cf8-950e-4e5faeef316e",
         "timestamp": 1796002946487
+      },
+      {
+        "executionId": "389a0d4b-feb7-4ef7-8f28-ab525fe82f71",
+        "chatSessionId": "sess_5499fbc9-2e95-47f2-a0cc-5d20eaa46905",
+        "timestamp": 1796083719698
+      },
+      {
+        "executionId": "389a0d4b-feb7-4ef7-8f28-ab525fe82f71",
+        "chatSessionId": "sess_5499fbc9-2e95-47f2-a0cc-5d20eaa46905",
+        "timestamp": 1796084386986
+      },
+      {
+        "executionId": "389a0d4b-feb7-4ef7-8f28-ab525fe82f71",
+        "chatSessionId": "sess_5499fbc9-2e95-47f2-a0cc-5d20eaa46905",
+        "timestamp": 1796084400811
+      },
+      {
+        "executionId": "389a0d4b-feb7-4ef7-8f28-ab525fe82f71",
+        "chatSessionId": "sess_5499fbc9-2e95-47f2-a0cc-5d20eaa46905",
+        "timestamp": 1796086598889
+      },
+      {
+        "executionId": "389a0d4b-feb7-4ef7-8f28-ab525fe82f71",
+        "chatSessionId": "sess_5499fbc9-2e95-47f2-a0cc-5d20eaa46905",
+        "timestamp": 1796086622156
+      },
+      {
+        "executionId": "389a0d4b-feb7-4ef7-8f28-ab525fe82f71",
+        "chatSessionId": "sess_5499fbc9-2e95-47f2-a0cc-5d20eaa46905",
+        "timestamp": 1796087815425
       }
     ],
     "21.3 Check final repository status and public-spec tracking": [
@@ -647,6 +903,152 @@
         "executionId": "d8846726-1ed7-4740-a1f0-c1fcf40d616e",
         "chatSessionId": "sess_f8b37e04-6989-4256-bf12-d5e873181d62",
         "timestamp": 1796040280997
+      },
+      {
+        "executionId": "53e74880-a2e8-42f4-93f5-416dd149e5d4",
+        "chatSessionId": "sess_4c74464e-51b9-467e-b550-9d20d269783f",
+        "timestamp": 1796075318363
+      },
+      {
+        "executionId": "53e74880-a2e8-42f4-93f5-416dd149e5d4",
+        "chatSessionId": "sess_4c74464e-51b9-467e-b550-9d20d269783f",
+        "timestamp": 1796075509271
+      }
+    ],
+    "6. Add portable Render container startup and a static Blueprint": [
+      {
+        "executionId": "bab2c108-2551-45b3-abc6-c9d832202cbd",
+        "chatSessionId": "sess_af82bdbe-64fb-4ec3-bc6d-3070548cbc5a",
+        "timestamp": 1796043940988
+      },
+      {
+        "executionId": "bab2c108-2551-45b3-abc6-c9d832202cbd",
+        "chatSessionId": "sess_af82bdbe-64fb-4ec3-bc6d-3070548cbc5a",
+        "timestamp": 1796044102518
+      }
+    ],
+    "8. Harden synthesized AWS infrastructure before public documentation": [
+      {
+        "executionId": "28e86762-ed4e-4165-9938-7b5753c744d0",
+        "chatSessionId": "sess_aea06e57-a1db-4610-a950-4ee2e639cb26",
+        "timestamp": 1796044113162
+      }
+    ],
+    "9. Build the pure benchmark report engine before load-test orchestration": [
+      {
+        "executionId": "01717b39-e977-417a-b875-98dabc427925",
+        "chatSessionId": "sess_85cd8cbb-dcd9-458c-b675-b5051eac722f",
+        "timestamp": 1796049376594
+      },
+      {
+        "executionId": "01717b39-e977-417a-b875-98dabc427925",
+        "chatSessionId": "sess_85cd8cbb-dcd9-458c-b675-b5051eac722f",
+        "timestamp": 1796049618696
+      }
+    ],
+    "10. Integrate report generation into the load-test control flow": [
+      {
+        "executionId": "cf312062-1b69-40f2-bb44-296a8e8a2d91",
+        "chatSessionId": "sess_5499fbc9-2e95-47f2-a0cc-5d20eaa46905",
+        "timestamp": 1796049646689
+      },
+      {
+        "executionId": "cf312062-1b69-40f2-bb44-296a8e8a2d91",
+        "chatSessionId": "sess_5499fbc9-2e95-47f2-a0cc-5d20eaa46905",
+        "timestamp": 1796050022843
+      }
+    ],
+    "11. Establish training consistency before replacing the bundled artifact": [
+      {
+        "executionId": "6125814c-bcc4-4721-aa4a-806b459a86d2",
+        "chatSessionId": "sess_ccfce26c-d68f-4925-815f-0674da615b54",
+        "timestamp": 1796050045135
+      },
+      {
+        "executionId": "6125814c-bcc4-4721-aa4a-806b459a86d2",
+        "chatSessionId": "sess_ccfce26c-d68f-4925-815f-0674da615b54",
+        "timestamp": 1796050335039
+      }
+    ],
+    "13. Add benchmark and infrastructure correctness properties": [
+      {
+        "executionId": "bdcfdda2-085b-48f4-b23a-05dae5184af3",
+        "chatSessionId": "sess_f878ddc7-3e96-41f0-bf6f-2b884d25af20",
+        "timestamp": 1796050368990
+      },
+      {
+        "executionId": "bdcfdda2-085b-48f4-b23a-05dae5184af3",
+        "chatSessionId": "sess_f878ddc7-3e96-41f0-bf6f-2b884d25af20",
+        "timestamp": 1796050580207
+      }
+    ],
+    "14. Add validation and aggregation correctness properties": [
+      {
+        "executionId": "a385ecaf-35e6-4e48-9f93-2e5f9ef9574f",
+        "chatSessionId": "sess_59f3b612-4ef2-4aee-9c9f-206209322d43",
+        "timestamp": 1796050599307
+      }
+    ],
+    "15. Add replay and poison-isolation correctness properties": [
+      {
+        "executionId": "f76a1160-c359-4e17-800c-50f7dffa7fb0",
+        "chatSessionId": "sess_b3c3ed82-b24a-4486-9268-219fe2d38975",
+        "timestamp": 1796056668001
+      },
+      {
+        "executionId": "8e140510-db46-4115-b2fd-5564e46ff4f4",
+        "chatSessionId": "sess_e20f3367-e7ef-4ee5-bdd4-2d39315abb46",
+        "timestamp": 1796056946722
+      }
+    ],
+    "16. Add window, sequence, model, API, and launcher correctness properties": [
+      {
+        "executionId": "8e140510-db46-4115-b2fd-5564e46ff4f4",
+        "chatSessionId": "sess_e20f3367-e7ef-4ee5-bdd4-2d39315abb46",
+        "timestamp": 1796056946922
+      },
+      {
+        "executionId": "8475a5ee-a2f0-4600-8d84-17aeb7626b22",
+        "chatSessionId": "sess_e4b280b3-1af0-4fab-b329-c53996835b50",
+        "timestamp": 1796057250924
+      }
+    ],
+    "17. Add bounded local-state and strict-fake correctness properties": [
+      {
+        "executionId": "8475a5ee-a2f0-4600-8d84-17aeb7626b22",
+        "chatSessionId": "sess_e4b280b3-1af0-4fab-b329-c53996835b50",
+        "timestamp": 1796057251255
+      },
+      {
+        "executionId": "c0d62781-403a-4dd5-8258-a1663e20278c",
+        "chatSessionId": "sess_fd7cf530-71e3-47f3-9d90-6f3db25d3383",
+        "timestamp": 1796057602815
+      }
+    ],
+    "19. Add documentation integrity checks and update public runbooks": [
+      {
+        "executionId": "c0d62781-403a-4dd5-8258-a1663e20278c",
+        "chatSessionId": "sess_fd7cf530-71e3-47f3-9d90-6f3db25d3383",
+        "timestamp": 1796057603084
+      }
+    ],
+    "20. Add quality configuration and CI gates after all code/tests exist": [
+      {
+        "executionId": "be6aad84-50b2-470e-bf43-ba78aeb23a4e",
+        "chatSessionId": "sess_159f9110-b158-4827-a8d0-f33caf644126",
+        "timestamp": 1796072623195
+      },
+      {
+        "executionId": "be6aad84-50b2-470e-bf43-ba78aeb23a4e",
+        "chatSessionId": "sess_159f9110-b158-4827-a8d0-f33caf644126",
+        "timestamp": 1796072975050
+      }
+    ],
+    "21. Finalize test-count documentation and run complete offline validation": [
+      {
+        "executionId": "47dfaae0-27a2-4db7-aca6-f2e5ad57b98c",
+        "chatSessionId": "sess_273f4af2-676a-4157-bf83-90c307505086",
+        "timestamp": 1796072987820
       }
     ]
   }

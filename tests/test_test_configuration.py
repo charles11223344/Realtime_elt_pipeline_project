@@ -62,6 +62,17 @@ def test_functional_network_access_is_rejected() -> None:
     with pytest.raises(OfflineNetworkAccessError, match="must not access"):
         socket.create_connection(("example.invalid", 443), timeout=0.01)
 
+    with socket.socket() as client:
+        with pytest.raises(OfflineNetworkAccessError, match="must not access"):
+            client.connect(("127.0.0.1", 9))
+
+
+def test_internal_socketpair_remains_available_for_test_event_loops() -> None:
+    reader, writer = socket.socketpair()
+    with reader, writer:
+        writer.sendall(b"x")
+        assert reader.recv(1) == b"x"
+
 
 def test_fake_clock_advances_without_wall_clock_sleep(fake_clock: MutableClock) -> None:
     initial = fake_clock.time()

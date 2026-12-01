@@ -365,6 +365,21 @@ def test_token_bucket_refill_and_integer_retry_trace(fake_clock) -> None:
     assert pipeline.reserve_mutation("event") is None
 
 
+def test_token_bucket_retry_ceiling_uses_exact_refill_math(fake_clock) -> None:
+    pipeline = LocalKinesisPipeline(
+        clock=fake_clock,
+        rate_limit_requests=1,
+        rate_limit_window_seconds=24,
+    )
+
+    assert pipeline.reserve_mutation("event") is None
+    fake_clock.advance(1)
+    before = pipeline.state_snapshot()
+
+    assert pipeline.reserve_mutation("burst") == 23
+    assert pipeline.state_snapshot() == before
+
+
 def test_denied_reservation_leaves_all_local_state_unchanged(fake_clock) -> None:
     pipeline = LocalKinesisPipeline(
         clock=fake_clock,

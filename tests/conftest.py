@@ -108,16 +108,36 @@ def pytest_configure(config: pytest.Config) -> None:
 
 @pytest.fixture(autouse=True)
 def offline_network_guard(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
-    """Reject socket-based network access in every functional test."""
+    """Reject external socket access while preserving internal event-loop pipes."""
+
+    original_socket_connect = socket.socket.connect
+    socketpair_codes = {
+        code
+        for code in (
+            getattr(socket.socketpair, "__code__", None),
+            getattr(getattr(socket, "_fallback_socketpair", None), "__code__", None),
+        )
+        if code is not None
+    }
 
     def reject_network(*_args: object, **_kwargs: object) -> None:
         raise OfflineNetworkAccessError(
             "Functional tests must not access AWS, Render, or any network service"
         )
 
+    def reject_socket_connect(
+        client: socket.socket, *args: object, **kwargs: object
+    ) -> object:
+        # Windows implements socketpair with one private loopback connection.
+        # Permit only that stdlib call so TestClient can run without allowing
+        # application code to contact a local or remote network service.
+        if sys._getframe(1).f_code in socketpair_codes:
+            return original_socket_connect(client, *args, **kwargs)
+        return reject_network(client, *args, **kwargs)
+
     monkeypatch.setattr(socket, "create_connection", reject_network)
     monkeypatch.setattr(socket, "getaddrinfo", reject_network)
-    monkeypatch.setattr(socket.socket, "connect", reject_network)
+    monkeypatch.setattr(socket.socket, "connect", reject_socket_connect)
     monkeypatch.setattr(socket.socket, "connect_ex", reject_network)
     yield
 
