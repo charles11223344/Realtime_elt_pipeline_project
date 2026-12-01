@@ -88,7 +88,7 @@ The watermark format supports the documented 129-digit Kinesis sequence-number w
 
 Python 3.11 and 3.12 use the same portable constraints file. Functional tests need no AWS or Render credentials and make no service calls.
 
-The offline suite currently collects **515 tests** with `pytest --collect-only -q`, covering unit, integration, property-based, infrastructure synthesis, training consistency, deployment-structure, and documentation checks.
+The offline suite currently collects **516 tests** with `pytest --collect-only -q`, covering unit, integration, property-based, infrastructure synthesis, training consistency, deployment-structure, and documentation checks.
 
 ```bash
 python -m venv .venv

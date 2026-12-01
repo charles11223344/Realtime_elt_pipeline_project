@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 from copy import deepcopy
+import os
 from pathlib import Path
 import re
+import subprocess
+import sys
 from typing import Any
 
 import pytest
@@ -77,6 +80,37 @@ def test_launcher_invokes_uvicorn_with_portable_single_worker_configuration(
     assert calls == [
         (("api.app:app",), {"host": "0.0.0.0", "port": expected, "workers": 1})
     ]
+
+
+def test_launcher_script_imports_the_app_when_run_by_path(tmp_path: Path) -> None:
+    """Run the launcher like the container CMD, from outside the project root."""
+
+    fake_site = tmp_path / "fake_site"
+    (fake_site / "uvicorn").mkdir(parents=True)
+    (fake_site / "uvicorn" / "__init__.py").write_text(
+        "import importlib\n"
+        "\n"
+        "\n"
+        "def run(app, **_kwargs):\n"
+        "    module_name, _, attribute = app.partition(':')\n"
+        "    getattr(importlib.import_module(module_name), attribute)\n"
+        "    print('APP_IMPORTED')\n",
+        encoding="utf-8",
+    )
+    environment = {**os.environ, "PORT": "8000", "PYTHONPATH": str(fake_site)}
+
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "start_api.py")],
+        cwd=tmp_path,
+        env=environment,
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert "APP_IMPORTED" in result.stdout
 
 
 def test_launcher_rejects_invalid_environment_before_uvicorn(

@@ -3,8 +3,17 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
+import sys
 
 import uvicorn
+
+# Running this file by path puts scripts/ first on sys.path instead of the
+# project root, so uvicorn could not import "api.app". Make the project root
+# importable no matter which directory the launcher starts from.
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 DEFAULT_PORT = 8000
 MIN_PORT = 1
