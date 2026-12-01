@@ -1,6 +1,8 @@
 .git
 .venv
 venv
+.venv*
+.task-*
 __pycache__
 *.pyc
 .pytest_cache

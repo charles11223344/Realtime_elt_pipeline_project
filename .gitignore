@@ -4,6 +4,8 @@ __pycache__/
 .hypothesis/
 .venv/
 venv/
+.venv*/
+.task-*/
 cdk.out/
 .env
 .env.*
